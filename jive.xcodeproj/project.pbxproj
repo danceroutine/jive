@@ -1,0 +1,845 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		01695A978889D64CA77C8FB6 /* KeyboardDocument.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD513D6076C36D5C434C5F9E /* KeyboardDocument.swift */; };
+		0F029F8C871AD566B136BC24 /* KeyCap.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92F22AF2486CE9B01E5C1AFC /* KeyCap.swift */; };
+		11A26BD19C12B2E73B913F0F /* KeyboardPreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6C762C36A2005FAA2688932 /* KeyboardPreferences.swift */; };
+		121E225313EE95104B01F588 /* Unicode-LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = 7CA16E606D1BC7D39ACAD279 /* Unicode-LICENSE.txt */; };
+		14BE67B07AF207BC926289BA /* KeyboardGuide.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0041ECA4CB4D155850A54B1D /* KeyboardGuide.swift */; };
+		18CC6043CF463E32CAB94F42 /* Spelling.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9394B80BCD0EA8F3F0F2FA89 /* Spelling.swift */; };
+		1B123D777BB03EF3C2F057C0 /* CandidateBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = BEAAE2B3AB503FF329BC0BC5 /* CandidateBar.swift */; };
+		289A590CF7C1D16CBD5388C5 /* QWERTY.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18128EEB3AC6CF4FA08CBD7C /* QWERTY.swift */; };
+		2A82D001AB22EE3691868851 /* WelcomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAB3A73EE5ED12C6E9A2EDA4 /* WelcomeView.swift */; };
+		2B4098119CC927B6F5402A99 /* English.lexicon in Resources */ = {isa = PBXBuildFile; fileRef = 295E212C9722CD1BC9E30F4C /* English.lexicon */; };
+		33055240F02595E7C15D1DCB /* TypingEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19CD089EE2E40BBF5247FACE /* TypingEngine.swift */; };
+		4AA97EA17D9B3FB5D69959BA /* Fixtures in Resources */ = {isa = PBXBuildFile; fileRef = 9F19FD1305403B2CF57D67EC /* Fixtures */; };
+		4ADFF963D9DB872D36F9E596 /* PracticeField.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE8422DDA423294BBF970546 /* PracticeField.swift */; };
+		624ABE13B1749686BF4BE4BC /* KeyboardSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 142CAD0A9AEDC196D8A63333 /* KeyboardSession.swift */; };
+		6688849F2E613FCD2A00FFCE /* jiveKeyboard.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 91375112EF547172E83F74E1 /* jiveKeyboard.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		6AE3CCD5501AD9700ECE4F37 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 1374B197E25537F527E178BF /* Assets.xcassets */; };
+		6FFA3E59641428C9F8A9C896 /* KeyCap.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92F22AF2486CE9B01E5C1AFC /* KeyCap.swift */; };
+		7E9E743C8488C6D9C263BAC2 /* KeyboardSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 142CAD0A9AEDC196D8A63333 /* KeyboardSession.swift */; };
+		82CBD8E4EEE850BD3854171D /* KeyboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45A66CB6768DE454F3E61999 /* KeyboardView.swift */; };
+		83649CB87B6016DAE560B5F5 /* EmojiPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 939C1BD863F0F022AFD39EF7 /* EmojiPicker.swift */; };
+		879BCE1298DD35A515DB9146 /* Emoji.tsv in Resources */ = {isa = PBXBuildFile; fileRef = A35CB3E23230782EEC16F57F /* Emoji.tsv */; };
+		8DC7432A273221856E69BF70 /* Spelling.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9394B80BCD0EA8F3F0F2FA89 /* Spelling.swift */; };
+		92C1E8856DC342D5DCD2F351 /* KeyboardDocument.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD513D6076C36D5C434C5F9E /* KeyboardDocument.swift */; };
+		968C81881F2174C127EFFBD0 /* EnglishVocabulary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 985D799809CA97852E054727 /* EnglishVocabulary.swift */; };
+		96A1CC61F0677D9EF91AE818 /* KeyboardTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC7E1E79D079E6094C7FF69A /* KeyboardTests.swift */; };
+		9E3456BBCB42C0DE52AFDDB3 /* KeyboardUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E7ABC612CADD558FA53607A /* KeyboardUITests.swift */; };
+		A72874D3C3484E6673D05E90 /* CandidateBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = BEAAE2B3AB503FF329BC0BC5 /* CandidateBar.swift */; };
+		AA23B117CD293AFB47DF32A8 /* QWERTY.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18128EEB3AC6CF4FA08CBD7C /* QWERTY.swift */; };
+		B550523229814AA56F57AA1D /* LetterStroke.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF62348A0A8D32AE9DFBE3F0 /* LetterStroke.swift */; };
+		BFA682251945A55CF56D38FE /* SwipeDecoder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 541B933534A6B43C48F5BADF /* SwipeDecoder.swift */; };
+		C40E1F0A8559A51BBFE52AEB /* LetterStroke.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF62348A0A8D32AE9DFBE3F0 /* LetterStroke.swift */; };
+		C5D399CE46FB64BFC5751BE8 /* KeyboardViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D356B7DE4675D9D77742A75 /* KeyboardViewController.swift */; };
+		CA45A5368CAC3AA9415DACBD /* Swipeblocked-LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = 20D6A2A98A3A09C0250FEC29 /* Swipeblocked-LICENSE.txt */; };
+		CC9EBAAAC5C4A9FB90580ECF /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 3B8C2E7A063D7FCA19686656 /* PrivacyInfo.xcprivacy */; };
+		D12A5D7014482F49173850AA /* TypingEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19CD089EE2E40BBF5247FACE /* TypingEngine.swift */; };
+		D1AB90392F27E17410AC7E12 /* English.lexicon in Resources */ = {isa = PBXBuildFile; fileRef = 295E212C9722CD1BC9E30F4C /* English.lexicon */; };
+		D7245BA5CE0D25C0150E0931 /* SwipeDecoder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 541B933534A6B43C48F5BADF /* SwipeDecoder.swift */; };
+		DC528AA89FAA72BAF6E6DAA3 /* EmojiPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 939C1BD863F0F022AFD39EF7 /* EmojiPicker.swift */; };
+		E6F61713D267C2B56BE6F14F /* Emoji.tsv in Resources */ = {isa = PBXBuildFile; fileRef = A35CB3E23230782EEC16F57F /* Emoji.tsv */; };
+		E933DDF780E5F652C946A39A /* KeyboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45A66CB6768DE454F3E61999 /* KeyboardView.swift */; };
+		EAA444A577DEABC145E4E038 /* EnglishVocabulary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 985D799809CA97852E054727 /* EnglishVocabulary.swift */; };
+		EDFE54B041D70BC99BA41289 /* Unicode-LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = 7CA16E606D1BC7D39ACAD279 /* Unicode-LICENSE.txt */; };
+		EEB6E7073B7A982DB7D6D852 /* JiveApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09ABC11E919A24D2EF696A51 /* JiveApp.swift */; };
+		EF1B90ED3F95D24B7478DE50 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 3B8C2E7A063D7FCA19686656 /* PrivacyInfo.xcprivacy */; };
+		EFF5121A9584BBB5A57FBA0A /* SwipeRegression.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4FEEBFBB557475D5DCF6BEC4 /* SwipeRegression.swift */; };
+		F8C949A426A11DB7515D0B68 /* Swipeblocked-LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = 20D6A2A98A3A09C0250FEC29 /* Swipeblocked-LICENSE.txt */; };
+		FBF823048200F3AA9A9FCA9D /* KeyboardPreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6C762C36A2005FAA2688932 /* KeyboardPreferences.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		6BF836943D440C52454D6EBA /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = D769039B5D163C8073C15CD8 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 816628DDA521B136EA6FEE31;
+			remoteInfo = jive;
+		};
+		8B3AE2F5B12DDB2233767B98 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = D769039B5D163C8073C15CD8 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 41C4E5C144A42EB8A2B11BB7;
+			remoteInfo = jiveKeyboard;
+		};
+		D56CD1AD40C466E8BABD09C9 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = D769039B5D163C8073C15CD8 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 816628DDA521B136EA6FEE31;
+			remoteInfo = jive;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		41C50AA4C9B59CCE20176D82 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				6688849F2E613FCD2A00FFCE /* jiveKeyboard.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		0041ECA4CB4D155850A54B1D /* KeyboardGuide.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardGuide.swift; sourceTree = "<group>"; };
+		09ABC11E919A24D2EF696A51 /* JiveApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JiveApp.swift; sourceTree = "<group>"; };
+		1374B197E25537F527E178BF /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		142CAD0A9AEDC196D8A63333 /* KeyboardSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardSession.swift; sourceTree = "<group>"; };
+		18128EEB3AC6CF4FA08CBD7C /* QWERTY.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QWERTY.swift; sourceTree = "<group>"; };
+		19CD089EE2E40BBF5247FACE /* TypingEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TypingEngine.swift; sourceTree = "<group>"; };
+		20D6A2A98A3A09C0250FEC29 /* Swipeblocked-LICENSE.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "Swipeblocked-LICENSE.txt"; sourceTree = "<group>"; };
+		22F8CBC26E2FBE4DA1F6CD46 /* jiveTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = jiveTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		295E212C9722CD1BC9E30F4C /* English.lexicon */ = {isa = PBXFileReference; path = English.lexicon; sourceTree = "<group>"; };
+		3B8C2E7A063D7FCA19686656 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		45A66CB6768DE454F3E61999 /* KeyboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardView.swift; sourceTree = "<group>"; };
+		4FEEBFBB557475D5DCF6BEC4 /* SwipeRegression.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwipeRegression.swift; sourceTree = "<group>"; };
+		541B933534A6B43C48F5BADF /* SwipeDecoder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwipeDecoder.swift; sourceTree = "<group>"; };
+		54C9D6D5F2C2372DD796A94F /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		5E090CF7A888B852FF8CA34D /* jiveUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = jiveUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		7CA16E606D1BC7D39ACAD279 /* Unicode-LICENSE.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "Unicode-LICENSE.txt"; sourceTree = "<group>"; };
+		7E7ABC612CADD558FA53607A /* KeyboardUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardUITests.swift; sourceTree = "<group>"; };
+		8FB4739660F8A35AB59B569C /* jive.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = jive.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		91375112EF547172E83F74E1 /* jiveKeyboard.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = jiveKeyboard.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		92F22AF2486CE9B01E5C1AFC /* KeyCap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyCap.swift; sourceTree = "<group>"; };
+		9394B80BCD0EA8F3F0F2FA89 /* Spelling.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Spelling.swift; sourceTree = "<group>"; };
+		939C1BD863F0F022AFD39EF7 /* EmojiPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmojiPicker.swift; sourceTree = "<group>"; };
+		985D799809CA97852E054727 /* EnglishVocabulary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EnglishVocabulary.swift; sourceTree = "<group>"; };
+		9D356B7DE4675D9D77742A75 /* KeyboardViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardViewController.swift; sourceTree = "<group>"; };
+		9F19FD1305403B2CF57D67EC /* Fixtures */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Fixtures; path = jiveTests/Fixtures; sourceTree = SOURCE_ROOT; };
+		A35CB3E23230782EEC16F57F /* Emoji.tsv */ = {isa = PBXFileReference; path = Emoji.tsv; sourceTree = "<group>"; };
+		AF62348A0A8D32AE9DFBE3F0 /* LetterStroke.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LetterStroke.swift; sourceTree = "<group>"; };
+		BEAAE2B3AB503FF329BC0BC5 /* CandidateBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CandidateBar.swift; sourceTree = "<group>"; };
+		C8868894D407173DDCE27B39 /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signing.xcconfig; sourceTree = "<group>"; };
+		D6C762C36A2005FAA2688932 /* KeyboardPreferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardPreferences.swift; sourceTree = "<group>"; };
+		DAB3A73EE5ED12C6E9A2EDA4 /* WelcomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WelcomeView.swift; sourceTree = "<group>"; };
+		DC7E1E79D079E6094C7FF69A /* KeyboardTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardTests.swift; sourceTree = "<group>"; };
+		FD513D6076C36D5C434C5F9E /* KeyboardDocument.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardDocument.swift; sourceTree = "<group>"; };
+		FE8422DDA423294BBF970546 /* PracticeField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PracticeField.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		0196D0E2CE25F967F96E7946 /* Welcome */ = {
+			isa = PBXGroup;
+			children = (
+				0041ECA4CB4D155850A54B1D /* KeyboardGuide.swift */,
+				FE8422DDA423294BBF970546 /* PracticeField.swift */,
+				DAB3A73EE5ED12C6E9A2EDA4 /* WelcomeView.swift */,
+			);
+			path = Welcome;
+			sourceTree = "<group>";
+		};
+		145F5A94BE93B0118534556E /* Infrastructure */ = {
+			isa = PBXGroup;
+			children = (
+				985D799809CA97852E054727 /* EnglishVocabulary.swift */,
+				D6C762C36A2005FAA2688932 /* KeyboardPreferences.swift */,
+			);
+			path = Infrastructure;
+			sourceTree = "<group>";
+		};
+		1E5F7C8C1D62B3BF419E9DB2 /* jiveUITests */ = {
+			isa = PBXGroup;
+			children = (
+				7E7ABC612CADD558FA53607A /* KeyboardUITests.swift */,
+			);
+			path = jiveUITests;
+			sourceTree = "<group>";
+		};
+		2DCBE50ADF7A6FF7A74621CB /* jiveKeyboard */ = {
+			isa = PBXGroup;
+			children = (
+				54C9D6D5F2C2372DD796A94F /* Info.plist */,
+				9D356B7DE4675D9D77742A75 /* KeyboardViewController.swift */,
+			);
+			path = jiveKeyboard;
+			sourceTree = "<group>";
+		};
+		4E2C5DC4E517DF0124D04549 /* jiveTests */ = {
+			isa = PBXGroup;
+			children = (
+				9F19FD1305403B2CF57D67EC /* Fixtures */,
+				DC7E1E79D079E6094C7FF69A /* KeyboardTests.swift */,
+				4FEEBFBB557475D5DCF6BEC4 /* SwipeRegression.swift */,
+			);
+			path = jiveTests;
+			sourceTree = "<group>";
+		};
+		609A946FD4E6BB631B15C843 = {
+			isa = PBXGroup;
+			children = (
+				BF0BFF09EA82B0BFC544D548 /* Configurations */,
+				7D41C18EF63A9BFE48D6E4F6 /* jive */,
+				2DCBE50ADF7A6FF7A74621CB /* jiveKeyboard */,
+				4E2C5DC4E517DF0124D04549 /* jiveTests */,
+				1E5F7C8C1D62B3BF419E9DB2 /* jiveUITests */,
+				7CB8EFF099DAF8047228813B /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		7CB8EFF099DAF8047228813B /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				8FB4739660F8A35AB59B569C /* jive.app */,
+				91375112EF547172E83F74E1 /* jiveKeyboard.appex */,
+				22F8CBC26E2FBE4DA1F6CD46 /* jiveTests.xctest */,
+				5E090CF7A888B852FF8CA34D /* jiveUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		7D41C18EF63A9BFE48D6E4F6 /* jive */ = {
+			isa = PBXGroup;
+			children = (
+				E88E74B981BFBAB77C8A08E6 /* Application */,
+				F94FCD901E66C4624DB5F698 /* Domain */,
+				B21BD4AF01EBE87197FE6135 /* Features */,
+				145F5A94BE93B0118534556E /* Infrastructure */,
+				8565A081E3FD98EA75781B97 /* Resources */,
+				1374B197E25537F527E178BF /* Assets.xcassets */,
+				09ABC11E919A24D2EF696A51 /* JiveApp.swift */,
+				3B8C2E7A063D7FCA19686656 /* PrivacyInfo.xcprivacy */,
+			);
+			path = jive;
+			sourceTree = "<group>";
+		};
+		8565A081E3FD98EA75781B97 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				A35CB3E23230782EEC16F57F /* Emoji.tsv */,
+				295E212C9722CD1BC9E30F4C /* English.lexicon */,
+				20D6A2A98A3A09C0250FEC29 /* Swipeblocked-LICENSE.txt */,
+				7CA16E606D1BC7D39ACAD279 /* Unicode-LICENSE.txt */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		B21BD4AF01EBE87197FE6135 /* Features */ = {
+			isa = PBXGroup;
+			children = (
+				D51FF3E4D29A81572A216AFC /* Keyboard */,
+				0196D0E2CE25F967F96E7946 /* Welcome */,
+			);
+			path = Features;
+			sourceTree = "<group>";
+		};
+		BF0BFF09EA82B0BFC544D548 /* Configurations */ = {
+			isa = PBXGroup;
+			children = (
+				C8868894D407173DDCE27B39 /* Signing.xcconfig */,
+			);
+			path = Configurations;
+			sourceTree = "<group>";
+		};
+		D51FF3E4D29A81572A216AFC /* Keyboard */ = {
+			isa = PBXGroup;
+			children = (
+				BEAAE2B3AB503FF329BC0BC5 /* CandidateBar.swift */,
+				939C1BD863F0F022AFD39EF7 /* EmojiPicker.swift */,
+				45A66CB6768DE454F3E61999 /* KeyboardView.swift */,
+				92F22AF2486CE9B01E5C1AFC /* KeyCap.swift */,
+			);
+			path = Keyboard;
+			sourceTree = "<group>";
+		};
+		E88E74B981BFBAB77C8A08E6 /* Application */ = {
+			isa = PBXGroup;
+			children = (
+				FD513D6076C36D5C434C5F9E /* KeyboardDocument.swift */,
+				142CAD0A9AEDC196D8A63333 /* KeyboardSession.swift */,
+				19CD089EE2E40BBF5247FACE /* TypingEngine.swift */,
+			);
+			path = Application;
+			sourceTree = "<group>";
+		};
+		F94FCD901E66C4624DB5F698 /* Domain */ = {
+			isa = PBXGroup;
+			children = (
+				AF62348A0A8D32AE9DFBE3F0 /* LetterStroke.swift */,
+				18128EEB3AC6CF4FA08CBD7C /* QWERTY.swift */,
+				9394B80BCD0EA8F3F0F2FA89 /* Spelling.swift */,
+				541B933534A6B43C48F5BADF /* SwipeDecoder.swift */,
+			);
+			path = Domain;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		41C4E5C144A42EB8A2B11BB7 /* jiveKeyboard */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0F5E270367D2D45C687BB369 /* Build configuration list for PBXNativeTarget "jiveKeyboard" */;
+			buildPhases = (
+				0B66316243750FF669D2735F /* Sources */,
+				EE8C20D1B6EB8669EB05CB51 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = jiveKeyboard;
+			packageProductDependencies = (
+			);
+			productName = jiveKeyboard;
+			productReference = 91375112EF547172E83F74E1 /* jiveKeyboard.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		816628DDA521B136EA6FEE31 /* jive */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 8F89959FC8E15E462890EFAF /* Build configuration list for PBXNativeTarget "jive" */;
+			buildPhases = (
+				57A21BDE3A5163A824C0FDE5 /* Sources */,
+				4C1D7C572FF4ECC5C91C6B9A /* Resources */,
+				41C50AA4C9B59CCE20176D82 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				1BDBDA4F9B9D6DD17282EAA5 /* PBXTargetDependency */,
+			);
+			name = jive;
+			packageProductDependencies = (
+			);
+			productName = jive;
+			productReference = 8FB4739660F8A35AB59B569C /* jive.app */;
+			productType = "com.apple.product-type.application";
+		};
+		BE900F8483D9BD5ADEBA31D3 /* jiveUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 15657B3F4956276733A2532D /* Build configuration list for PBXNativeTarget "jiveUITests" */;
+			buildPhases = (
+				F5EC96BA3319A6855646FE6A /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				4C6A458FF01DBB74FA9E239D /* PBXTargetDependency */,
+			);
+			name = jiveUITests;
+			packageProductDependencies = (
+			);
+			productName = jiveUITests;
+			productReference = 5E090CF7A888B852FF8CA34D /* jiveUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		F50F3777F731E7BA79783631 /* jiveTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 9D3A4C04E425DC8C6F6B6D5E /* Build configuration list for PBXNativeTarget "jiveTests" */;
+			buildPhases = (
+				DC1B15956FC4EDC99BE51529 /* Sources */,
+				A3157B8E0F298D0EAB1CB03A /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				5C6106A4F5A19A8BD9A308AD /* PBXTargetDependency */,
+			);
+			name = jiveTests;
+			packageProductDependencies = (
+			);
+			productName = jiveTests;
+			productReference = 22F8CBC26E2FBE4DA1F6CD46 /* jiveTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		D769039B5D163C8073C15CD8 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 2600;
+				TargetAttributes = {
+					41C4E5C144A42EB8A2B11BB7 = {
+						ProvisioningStyle = Automatic;
+					};
+					816628DDA521B136EA6FEE31 = {
+						ProvisioningStyle = Automatic;
+					};
+					BE900F8483D9BD5ADEBA31D3 = {
+						ProvisioningStyle = Automatic;
+						TestTargetID = 816628DDA521B136EA6FEE31;
+					};
+					F50F3777F731E7BA79783631 = {
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 68BC4BC8F117BCD841F3FA8E /* Build configuration list for PBXProject "jive" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 609A946FD4E6BB631B15C843;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 7CB8EFF099DAF8047228813B /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				816628DDA521B136EA6FEE31 /* jive */,
+				41C4E5C144A42EB8A2B11BB7 /* jiveKeyboard */,
+				F50F3777F731E7BA79783631 /* jiveTests */,
+				BE900F8483D9BD5ADEBA31D3 /* jiveUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		4C1D7C572FF4ECC5C91C6B9A /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6AE3CCD5501AD9700ECE4F37 /* Assets.xcassets in Resources */,
+				879BCE1298DD35A515DB9146 /* Emoji.tsv in Resources */,
+				D1AB90392F27E17410AC7E12 /* English.lexicon in Resources */,
+				CC9EBAAAC5C4A9FB90580ECF /* PrivacyInfo.xcprivacy in Resources */,
+				F8C949A426A11DB7515D0B68 /* Swipeblocked-LICENSE.txt in Resources */,
+				EDFE54B041D70BC99BA41289 /* Unicode-LICENSE.txt in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A3157B8E0F298D0EAB1CB03A /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4AA97EA17D9B3FB5D69959BA /* Fixtures in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		EE8C20D1B6EB8669EB05CB51 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E6F61713D267C2B56BE6F14F /* Emoji.tsv in Resources */,
+				2B4098119CC927B6F5402A99 /* English.lexicon in Resources */,
+				EF1B90ED3F95D24B7478DE50 /* PrivacyInfo.xcprivacy in Resources */,
+				CA45A5368CAC3AA9415DACBD /* Swipeblocked-LICENSE.txt in Resources */,
+				121E225313EE95104B01F588 /* Unicode-LICENSE.txt in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		0B66316243750FF669D2735F /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1B123D777BB03EF3C2F057C0 /* CandidateBar.swift in Sources */,
+				83649CB87B6016DAE560B5F5 /* EmojiPicker.swift in Sources */,
+				EAA444A577DEABC145E4E038 /* EnglishVocabulary.swift in Sources */,
+				0F029F8C871AD566B136BC24 /* KeyCap.swift in Sources */,
+				92C1E8856DC342D5DCD2F351 /* KeyboardDocument.swift in Sources */,
+				11A26BD19C12B2E73B913F0F /* KeyboardPreferences.swift in Sources */,
+				7E9E743C8488C6D9C263BAC2 /* KeyboardSession.swift in Sources */,
+				82CBD8E4EEE850BD3854171D /* KeyboardView.swift in Sources */,
+				C5D399CE46FB64BFC5751BE8 /* KeyboardViewController.swift in Sources */,
+				C40E1F0A8559A51BBFE52AEB /* LetterStroke.swift in Sources */,
+				289A590CF7C1D16CBD5388C5 /* QWERTY.swift in Sources */,
+				8DC7432A273221856E69BF70 /* Spelling.swift in Sources */,
+				D7245BA5CE0D25C0150E0931 /* SwipeDecoder.swift in Sources */,
+				D12A5D7014482F49173850AA /* TypingEngine.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		57A21BDE3A5163A824C0FDE5 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A72874D3C3484E6673D05E90 /* CandidateBar.swift in Sources */,
+				DC528AA89FAA72BAF6E6DAA3 /* EmojiPicker.swift in Sources */,
+				968C81881F2174C127EFFBD0 /* EnglishVocabulary.swift in Sources */,
+				EEB6E7073B7A982DB7D6D852 /* JiveApp.swift in Sources */,
+				6FFA3E59641428C9F8A9C896 /* KeyCap.swift in Sources */,
+				01695A978889D64CA77C8FB6 /* KeyboardDocument.swift in Sources */,
+				14BE67B07AF207BC926289BA /* KeyboardGuide.swift in Sources */,
+				FBF823048200F3AA9A9FCA9D /* KeyboardPreferences.swift in Sources */,
+				624ABE13B1749686BF4BE4BC /* KeyboardSession.swift in Sources */,
+				E933DDF780E5F652C946A39A /* KeyboardView.swift in Sources */,
+				B550523229814AA56F57AA1D /* LetterStroke.swift in Sources */,
+				4ADFF963D9DB872D36F9E596 /* PracticeField.swift in Sources */,
+				AA23B117CD293AFB47DF32A8 /* QWERTY.swift in Sources */,
+				18CC6043CF463E32CAB94F42 /* Spelling.swift in Sources */,
+				BFA682251945A55CF56D38FE /* SwipeDecoder.swift in Sources */,
+				33055240F02595E7C15D1DCB /* TypingEngine.swift in Sources */,
+				2A82D001AB22EE3691868851 /* WelcomeView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DC1B15956FC4EDC99BE51529 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				96A1CC61F0677D9EF91AE818 /* KeyboardTests.swift in Sources */,
+				EFF5121A9584BBB5A57FBA0A /* SwipeRegression.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F5EC96BA3319A6855646FE6A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9E3456BBCB42C0DE52AFDDB3 /* KeyboardUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		1BDBDA4F9B9D6DD17282EAA5 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 41C4E5C144A42EB8A2B11BB7 /* jiveKeyboard */;
+			targetProxy = 8B3AE2F5B12DDB2233767B98 /* PBXContainerItemProxy */;
+		};
+		4C6A458FF01DBB74FA9E239D /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 816628DDA521B136EA6FEE31 /* jive */;
+			targetProxy = D56CD1AD40C466E8BABD09C9 /* PBXContainerItemProxy */;
+		};
+		5C6106A4F5A19A8BD9A308AD /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 816628DDA521B136EA6FEE31 /* jive */;
+			targetProxy = 6BF836943D440C52454D6EBA /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		194D461A853EF7A2EB6D7F46 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = C8868894D407173DDCE27B39 /* Signing.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_LANGUAGE = en;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		19691DE184F6D84A05A2F237 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.dumplingtechnologies.jiveUITests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = jive;
+			};
+			name = Debug;
+		};
+		464F1FF6FB69B2F89BA1328B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_KEY_CFBundleDisplayName = Jive;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.dumplingtechnologies.jive;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		5BBD1A83FDB547048EE1AB45 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.dumplingtechnologies.jiveTests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/jive.app/jive";
+			};
+			name = Release;
+		};
+		63B818E834B1CD023720FDC0 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_KEY_CFBundleDisplayName = Jive;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.dumplingtechnologies.jive;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		6C86156C9FDB3F0F1476F26C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = C8868894D407173DDCE27B39 /* Signing.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_LANGUAGE = en;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		9E0AE9C3352FAE9436FBD9B3 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.dumplingtechnologies.jiveTests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/jive.app/jive";
+			};
+			name = Debug;
+		};
+		B70824DBF1DF8374FD7B3774 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				INFOPLIST_FILE = jiveKeyboard/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.dumplingtechnologies.jive.keyboard;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		E55D141BA515445578321ED3 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.dumplingtechnologies.jiveUITests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = jive;
+			};
+			name = Release;
+		};
+		EF64311A761BCCDF2B6FE4F3 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				INFOPLIST_FILE = jiveKeyboard/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.dumplingtechnologies.jive.keyboard;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		0F5E270367D2D45C687BB369 /* Build configuration list for PBXNativeTarget "jiveKeyboard" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				EF64311A761BCCDF2B6FE4F3 /* Debug */,
+				B70824DBF1DF8374FD7B3774 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		15657B3F4956276733A2532D /* Build configuration list for PBXNativeTarget "jiveUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				19691DE184F6D84A05A2F237 /* Debug */,
+				E55D141BA515445578321ED3 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		68BC4BC8F117BCD841F3FA8E /* Build configuration list for PBXProject "jive" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6C86156C9FDB3F0F1476F26C /* Debug */,
+				194D461A853EF7A2EB6D7F46 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		8F89959FC8E15E462890EFAF /* Build configuration list for PBXNativeTarget "jive" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				63B818E834B1CD023720FDC0 /* Debug */,
+				464F1FF6FB69B2F89BA1328B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		9D3A4C04E425DC8C6F6B6D5E /* Build configuration list for PBXNativeTarget "jiveTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				9E0AE9C3352FAE9436FBD9B3 /* Debug */,
+				5BBD1A83FDB547048EE1AB45 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = D769039B5D163C8073C15CD8 /* Project object */;
+}

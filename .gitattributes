@@ -1,0 +1,6 @@
+# Collapse generated resources and fixtures in GitHub reviews.
+jive/Resources/English.lexicon linguist-generated=true
+jive/Resources/Emoji.tsv linguist-generated=true
+jiveTests/Fixtures/Gestures.tsv linguist-generated=true
+jiveTests/Fixtures/Swipeblocked/Cases.tsv linguist-generated=true
+jiveTests/Fixtures/Swipeblocked/*.json linguist-generated=true

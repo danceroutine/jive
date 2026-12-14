@@ -1,0 +1,11 @@
+.DS_Store
+.build/
+.derivedData/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+*.xcresult/
+artifacts.local/
+__pycache__/
+.venv/
+Configurations/*.local.xcconfig
