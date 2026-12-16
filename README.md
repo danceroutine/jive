@@ -14,27 +14,6 @@ Jive is also entirely offline, entirely free, and will never have tracking or mo
 
 Inspired by Kyle Hill’s video essay [*Why Autocorrect Sucks Now*](https://www.youtube.com/watch?v=P0FWeYgtcdQ).
 
-## Run
-
-Jive runs on your iPhone without an account or Full Access. It has no analytics, backend, subscription, paid SDK or hosted inference.
-
-Open [jive.xcodeproj](jive.xcodeproj) in Xcode, select the **jive** scheme and run on an iOS 26 iPhone simulator. The project and swipe weights are checked in. On the first build Swift Package Manager downloads five checksum-pinned ExecuTorch 1.6.0 CPU components. The app and keyboard need no downloads at runtime. XcodeGen 2.49.1 is needed only to regenerate it after changing [project.yml](project.yml).
-
-1. Tap the practice field to try the real Jive keyboard view. Open the **Text** menu above it to try different field types. The **System** tab uses the current iOS input method with the same field type.
-2. To enable the extension, open **Settings → General → Keyboard → Keyboards → Add New Keyboard → Jive**. Switch keyboards with the globe.
-3. Swipe one word at a time. Trace letters once per location, skipping punctuation. Trace a small circle for a single key. Accents use the base letter and digits use individual English names. For example, swipe `covidonenine` for `COVID-19`. Scroll the suggestion bar horizontally for more spellings.
-4. Immediately after a swipe, Delete undoes that word. After an automatic correction it restores the typed spelling. Hold Space and drag to move the cursor. Hold a letter for accents. Double-tap Shift for caps lock.
-5. Tap the gear in Jive to manage Swipe Assistance, Auto-Correction, Auto-Capitalization and Haptics for every app. The same page includes model attribution and software licenses. The **123** key switches to numbers and punctuation.
-6. Hold the quoted spelling above the keys to remember a word. Only explicit saves persist, up to 500 words per keyboard. To clear them, tap the gear in Jive and confirm **Forget Saved Words**. The installed keyboard clears its local list when it next opens.
-
-## Appearance and settings
-
-The practice app and keyboard use the [same palette](jive/Features/Keyboard/JivePalette.swift). Light mode uses Reel’s mint surfaces and deep green controls. Dark mode uses Bolero’s forest surfaces and sand accents. The keyboard follows the host field’s requested appearance when specified and inherits the system appearance otherwise. iOS draws the globe and microphone strip below the extension.
-
-The app is the only writer of `KeyboardPreferences.json` in the App Group `group.com.dumplingtechnologies.jive`. It migrates the app’s previous switches the first time it publishes this file. The app’s choices take precedence over any old extension preferences. [Apple permits read access without Full Access](https://developer.apple.com/documentation/uikit/configuring-open-access-for-a-custom-keyboard). The keyboard reloads the file when it appears, switches fields or returns to an active host. The typing field in Jive uses the same preferences.
-
-Saved spellings remain in the local defaults of the keyboard where they were entered. The shared file contains only switch values and an optional reset identifier. Each keyboard remembers which reset it processed so reopening the keyboard preserves words saved after a reset.
-
 ## Swipe Assistance
 
 Powered by FUTO Swipe. Jive runs the [encoder and English QWERTY decoder](https://huggingface.co/futo-org/futo-swipe) on the device. The models help rank imprecise swipes using only the current gesture and keyboard layout. Jive keeps its own English dictionary, including saved words, and preserves all of the original geometric alternatives. Precise gestures use the geometric matcher directly. Turn off **Swipe Assistance** to use that matcher for every gesture. It also works when a model fails to load or run.
