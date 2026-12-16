@@ -10,7 +10,8 @@ final class KeyboardViewController: UIInputViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         hasDictationKey = false
-        keyboard = KeyboardView(document: ProxyDocument(controller: self))
+        keyboard = KeyboardView(
+            document: ProxyDocument(controller: self), keyboardType: textDocumentProxy.keyboardType ?? .default)
         keyboard.translatesAutoresizingMaskIntoConstraints = false
         keyboard.emojiKey = true
         keyboard.systemPadding = padding
@@ -20,7 +21,9 @@ final class KeyboardViewController: UIInputViewController {
                 self, action: #selector(UIInputViewController.handleInputModeList(from:with:)), for: .allTouchEvents)
         }
         view.addSubview(keyboard)
-        let height = view.heightAnchor.constraint(equalToConstant: KeyboardView.height - padding.top - padding.bottom)
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(hostBecameActive), name: .NSExtensionHostDidBecomeActive, object: nil)
+        let height = view.heightAnchor.constraint(equalToConstant: contentHeight)
         height.priority = .defaultHigh
         self.height = height
         NSLayoutConstraint.activate([
@@ -36,33 +39,51 @@ final class KeyboardViewController: UIInputViewController {
         sync(reset: true)
     }
 
-    override func viewDidLayoutSubviews() {
-        super.viewDidLayoutSubviews()
-        height?.constant =
-            (traitCollection.verticalSizeClass == .compact ? 204 : KeyboardView.height) - padding.top - padding.bottom
-        keyboard.needsGlobe = needsInputModeSwitchKey
+    @objc private func hostBecameActive() {
+        keyboard.reloadPreferences()
     }
 
+    private var contentHeight: CGFloat {
+        (traitCollection.verticalSizeClass == .compact ? 204 : keyboard.layout.portraitHeight) - padding.top
+            - padding.bottom
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        keyboard.needsGlobe = needsInputModeSwitchKey
+        syncTraitsIfNeeded()
+        height?.constant = contentHeight
+    }
+
+    override func textWillChange(_ textInput: UITextInput?) { syncTraitsIfNeeded() }
     override func textDidChange(_ textInput: UITextInput?) { sync() }
     override func selectionDidChange(_ textInput: UITextInput?) { sync() }
+
+    private func syncTraitsIfNeeded() {
+        guard let keyboard else { return }
+        let proxy = textDocumentProxy
+        if keyboard.layout.type != (proxy.keyboardType ?? .default)
+            || keyboard.returnLabel != (proxy.returnKeyType ?? .default).jiveLabel
+        {
+            sync()
+        }
+    }
 
     private func sync(reset: Bool = false) {
         guard let keyboard else { return }
         let proxy = textDocumentProxy
         keyboard.hostCapitalization = proxy.autocapitalizationType != UITextAutocapitalizationType.none
-        keyboard.overrideUserInterfaceStyle = proxy.keyboardAppearance == .dark ? .dark : .unspecified
-        keyboard.returnLabel =
-            switch proxy.returnKeyType {
-            case .search, .google, .yahoo: "search"
-            case .send: "send"
-            case .done: "done"
-            case .go: "go"
-            case .next: "next"
-            case .join: "join"
-            default: "return"
+        keyboard.overrideUserInterfaceStyle =
+            switch proxy.keyboardAppearance {
+            case .light: .light
+            case .dark: .dark
+            default: .unspecified
             }
-        keyboard.hostChanged(reset: reset || documentID != proxy.documentIdentifier)
+        keyboard.returnLabel = (proxy.returnKeyType ?? .default).jiveLabel
+        keyboard.hostChanged(
+            keyboardType: proxy.keyboardType ?? .default, reset: reset || documentID != proxy.documentIdentifier)
         documentID = proxy.documentIdentifier
+        height?.constant = contentHeight
     }
 
     private final class ProxyDocument: KeyboardDocument {
@@ -73,11 +94,8 @@ final class KeyboardViewController: UIInputViewController {
         var after: String? { proxy?.documentContextAfterInput }
         var hasSelection: Bool { proxy?.selectedText?.isEmpty == false }
         var allowsCorrection: Bool {
-            guard let proxy, proxy.autocorrectionType != .no else { return false }
-            switch proxy.keyboardType {
-            case .emailAddress, .URL, .asciiCapableNumberPad, .numberPad, .phonePad: return false
-            default: return true
-            }
+            guard let proxy else { return false }
+            return proxy.autocorrectionType != .no
         }
         func insert(_ text: String) { proxy?.insertText(text) }
         func deleteOne() { proxy?.deleteBackward() }

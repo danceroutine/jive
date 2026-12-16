@@ -17,9 +17,9 @@ final class EmojiPicker: UIView, UICollectionViewDataSource, UICollectionViewDel
         }
     }()
     private let grid: UICollectionView
-    private let search = UIButton(type: .system)
-    private let close = UIButton(type: .system)
-    private let delete = UIButton(type: .system)
+    private let search = KeyboardButton()
+    private let close = KeyboardButton()
+    private let delete = KeyboardButton()
     private var matches = EmojiPicker.all
     private var query = ""
     private let editing: (Bool) -> Void
@@ -46,17 +46,18 @@ final class EmojiPicker: UIView, UICollectionViewDataSource, UICollectionViewDel
         grid.delegate = self
         grid.backgroundColor = .clear
         grid.register(UICollectionViewCell.self, forCellWithReuseIdentifier: "symbol")
-        search.backgroundColor = .tertiarySystemBackground
+        backgroundColor = JivePalette.background
+        search.backgroundColor = JivePalette.floating
+        search.installBorder(JivePalette.border)
         search.layer.cornerRadius = 15
         search.setTitle("Search Emoji", for: .normal)
-        search.tintColor = .secondaryLabel
+        search.setTitleColor(JivePalette.secondary, for: .normal)
         search.addAction(UIAction { [weak self] _ in self?.editing(true) }, for: .touchUpInside)
         close.setTitle("ABC", for: .normal)
-        close.tintColor = .label
         close.addAction(UIAction { _ in done() }, for: .touchUpInside)
         delete.setImage(UIImage(systemName: "delete.backward"), for: .normal)
         delete.accessibilityLabel = "Delete"
-        delete.tintColor = .label
+        delete.tintColor = JivePalette.muted
         delete.addAction(UIAction { _ in backspace() }, for: .touchUpInside)
         [grid, search, close, delete].forEach(addSubview)
     }

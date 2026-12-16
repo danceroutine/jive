@@ -31,11 +31,11 @@ final class CandidateBar: UIScrollView {
         dividers = []
         let count = message == nil ? max(3, words.count) : 1
         for i in 0..<count {
-            let cell = UIButton(type: .system)
+            let cell = KeyboardButton()
             let word = i < words.count ? words[i] : ""
             let isLiteral = literal == word && !word.isEmpty
             cell.setTitle(message ?? (isLiteral ? "“" + word + "”" : word), for: .normal)
-            cell.setTitleColor(.label, for: .normal)
+            cell.setTitleColor(message == nil ? JivePalette.text : JivePalette.secondary, for: .normal)
             cell.titleLabel?.font = .systemFont(ofSize: 17)
             cell.titleLabel?.adjustsFontSizeToFitWidth = true
             cell.titleLabel?.minimumScaleFactor = 0.52
@@ -45,7 +45,9 @@ final class CandidateBar: UIScrollView {
             cell.isAccessibilityElement = !word.isEmpty || message != nil
             cell.layer.cornerRadius = 18
             if i == 1 && literal != nil && !word.isEmpty {
-                cell.backgroundColor = UIColor.white.withAlphaComponent(0.32)
+                cell.backgroundColor = JivePalette.selected
+                cell.setTitleColor(JivePalette.accent, for: .normal)
+                cell.installBorder(JivePalette.selectedBorder)
             }
             cell.addAction(UIAction { [weak self] _ in self?.choose?(word) }, for: .touchUpInside)
             if isLiteral {
@@ -56,7 +58,7 @@ final class CandidateBar: UIScrollView {
             addSubview(cell)
             if i > 0 {
                 let line = UIView()
-                line.backgroundColor = .label.withAlphaComponent(0.085)
+                line.backgroundColor = JivePalette.divider
                 line.layer.cornerRadius = 0.5
                 dividers.append(line)
                 addSubview(line)

@@ -13,8 +13,13 @@ import Foundation
 
     let document: KeyboardDocument
     var engine: TypingEngine?
+    var swipeAssistance = true
     var autoCorrect = true
     var capitalize = true
+    var addressEntry = false
+    var asciiOnly = false
+    /// Distance between letter rows in units of one column of the active keyboard.
+    var rowScale: Float = 1
     var shift = Shift.off
     private(set) var typed = ""
     private var recent: Commit?
@@ -31,6 +36,7 @@ import Foundation
 
     var options: [String] {
         if let recent { return recent.alternatives }
+        guard !addressEntry else { return [] }
         if !typed.isEmpty {
             return distinct([typed] + (spelling?.options ?? []))
         }
@@ -90,25 +96,38 @@ import Foundation
     }
 
     private func updateSpelling() {
-        spelling = document.allowsCorrection && !typed.isEmpty ? engine?.spelling.suggestions(for: typed) : nil
+        spelling =
+            !typed.isEmpty && document.allowsCorrection
+            ? engine?.spelling.suggestions(for: typed, rowScale: rowScale) : nil
+        if asciiOnly, let suggestions = spelling {
+            spelling = Spelling.Suggestions(
+                replacement: suggestions.replacement.flatMap { $0.allSatisfy(\.isASCII) ? $0 : nil },
+                options: suggestions.options.filter { $0.allSatisfy(\.isASCII) })
+        }
         remember()
     }
 
     func type(_ character: String) {
         synchronize()
         let letter = character.first?.isLetter == true
-        let beginsWord = letter && recent?.alternatives.isEmpty == false
+        let beginsWord = !addressEntry && letter && recent?.alternatives.isEmpty == false
         let value = letter ? cased(character) : character
         document.insert((beginsWord ? " " : "") + value)
         recent = nil
         lastSpace = 0
-        if letter || (character == "'" && !typed.isEmpty) { typed += value } else { typed = "" }
+        if !addressEntry && (letter || (character == "'" && !typed.isEmpty)) {
+            typed += value
+        } else {
+            typed = ""
+        }
         if shift != .locked { shift = character == "\n" && capitalize ? .once : .off }
         updateSpelling()
     }
 
     func swipe(_ points: [QWERTY.Point]) {
-        guard let candidates = engine?.decoder.candidates(for: points), !candidates.isEmpty else { return }
+        guard var candidates = engine?.decoder.candidates(for: points, assisted: swipeAssistance) else { return }
+        if asciiOnly { candidates.removeAll { !$0.allSatisfy(\.isASCII) } }
+        guard !candidates.isEmpty else { return }
         synchronize()
         let alternatives = distinct(candidates.map(cased) + candidates)
         let before = document.before?.last
@@ -117,7 +136,7 @@ import Foundation
             || before.map {
                 $0.isLetter || $0.isNumber || ".,!?:;)]}".contains($0)
             } == true
-        let separator = !document.hasSelection && needsSpace ? " " : ""
+        let separator = !addressEntry && !document.hasSelection && needsSpace ? " " : ""
         let insertion = separator + alternatives[0]
         document.insert(insertion)
         typed = ""
@@ -144,6 +163,10 @@ import Foundation
     }
 
     func space(at time: TimeInterval) {
+        if addressEntry {
+            type(" ")
+            return
+        }
         synchronize()
         if time - lastSpace < 0.32, lastSpace > 0, let before = document.before, before.hasSuffix(" "),
             before.dropLast().last?.isLetter == true, document.allowsCorrection, replace(" ", with: ". ")

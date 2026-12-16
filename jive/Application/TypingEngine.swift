@@ -3,8 +3,8 @@ struct TypingEngine: Sendable {
     private(set) var decoder: SwipeDecoder
     private(set) var spelling: Spelling
 
-    init(words: [String]) {
-        decoder = SwipeDecoder(words: words)
+    init(words: [String], model: (any SwipePredicting)? = nil) {
+        decoder = SwipeDecoder(words: words, model: model)
         spelling = Spelling(words: words)
     }
 

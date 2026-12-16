@@ -74,7 +74,10 @@ struct SwipeDecoder: Sendable {
 
     private var groups = [[Template]](repeating: [], count: 26 * 26)
 
-    init(words: [String]) {
+    private let model: (any SwipePredicting)?
+
+    init(words: [String], model: (any SwipePredicting)? = nil) {
+        self.model = model
         for (rank, word) in words.enumerated() {
             add(word, rank: rank)
         }
@@ -92,7 +95,7 @@ struct SwipeDecoder: Sendable {
     }
 
     /// Preserve every geometrically tied spelling, including case and punctuation variants.
-    func candidates(for points: [Point]) -> [String] {
+    func candidates(for points: [Point], assisted: Bool = true) -> [String] {
         guard let first = points.first, let last = points.last, points.count >= 2,
             points.allSatisfy({ $0.x.isFinite && $0.y.isFinite })
         else { return [] }
@@ -125,6 +128,31 @@ struct SwipeDecoder: Sendable {
             scores.append((cost + prior, template.rank, template.word))
         }
         scores.sort { $0.score == $1.score ? $0.rank < $1.rank : $0.score < $1.score }
-        return scores.enumerated().prefix { $0.offset < 12 || $0.element.score < 0.15 }.map { $0.element.word }
+        let geometric = scores.enumerated().prefix { $0.offset < 12 || $0.element.score < 0.15 }.map { $0.element.word }
+
+        // A close template match already resolves precise strokes and single-key loops.
+        // Keep all its spelling variants. Ask the model to disambiguate less precise paths.
+        guard assisted, (scores.first?.score ?? .infinity) > 0.02,
+            let prediction = try? model?.predict(points), let evidence = SwipeEvidence(prediction)
+        else { return geometric }
+
+        // Recover a confident spelling even when a missed endpoint excluded its template.
+        // The actual word (including capitalization) must still exist in Jive's vocabulary.
+        let keys = QWERTY.keys(for: evidence.greedy)
+        if let start = keys.first, let end = keys.last {
+            for template in groups[26 * start + end] where template.word.lowercased() == evidence.greedy {
+                if !scores.contains(where: { $0.word == template.word }) {
+                    let shape = Path(template)
+                    let cost = trace.error(from: shape) * 0.16 + trace.alignmentCost(to: shape)
+                    scores.append((cost + 0.043 * logf(Float(template.rank + 1)), template.rank, template.word))
+                }
+            }
+        }
+        for index in scores.indices {
+            scores[index].score += 0.16 * evidence.cost(of: scores[index].word)
+        }
+        scores.sort { $0.score == $1.score ? $0.rank < $1.rank : $0.score < $1.score }
+        let ranked = scores.prefix(12).map(\.word)
+        return ranked + geometric.filter { !ranked.contains($0) }
     }
 }

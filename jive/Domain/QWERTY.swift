@@ -25,15 +25,15 @@ enum QWERTY {
     }
 
     /// Trace letters, skipping punctuation and duplicate locations. Digits use spoken names.
-    static func keys(for word: String) -> [Int] {
+    static func keys(for word: String, collapseRepeats: Bool = true) -> [Int] {
         let spelling = word.lowercased().folding(options: .diacriticInsensitive, locale: nil)
         var result: [Int] = []
         for byte in spelling.utf8 {
-            if let key = index[byte], result.last != key {
+            if let key = index[byte], !collapseRepeats || result.last != key {
                 result.append(key)
             } else if (48...57).contains(byte) {
                 for letter in digitNames[Int(byte - 48)].utf8 {
-                    if let key = index[letter], result.last != key { result.append(key) }
+                    if let key = index[letter], !collapseRepeats || result.last != key { result.append(key) }
                 }
             }
         }

@@ -110,21 +110,28 @@ enum SwipeRegression {
         return report
     }
 
-    static func benchmark(engine: TypingEngine, fixture: URL) throws -> [Int] {
+    nonisolated static func record(_ line: Substring) throws -> (target: String, stroke: LetterStroke) {
+        let fields = line.split(separator: "\t")
+        guard let label = fields.first, fields.count > 1 else { throw CocoaError(.fileReadCorruptFile) }
+        var stroke = LetterStroke()
+        for pair in fields.dropFirst() {
+            let xy = pair.split(separator: ",")
+            guard xy.count == 2, let x = Float(xy[0]), let y = Float(xy[1]) else {
+                throw CocoaError(.fileReadCorruptFile)
+            }
+            stroke.append(QWERTY.Point(x / 100, y * 0.003))
+        }
+        return (label.lowercased().trimmingCharacters(in: .punctuationCharacters), stroke)
+    }
+
+    static func benchmark(engine: TypingEngine, fixture: URL, assisted: Bool = true) throws -> [Int] {
         let records = try String(contentsOf: fixture, encoding: .utf8)
         var ranks = [Int](repeating: 0, count: 5)
         for line in records.split(separator: "\n") {
-            let fields = line.split(separator: "\t")
-            let target = fields[0].lowercased().trimmingCharacters(in: .punctuationCharacters)
-            var stroke = LetterStroke()
-            for pair in fields.dropFirst() {
-                let xy = pair.split(separator: ",")
-                let point = QWERTY.Point(Float(xy[0])! / 100, Float(xy[1])! * 0.003)
-                stroke.append(point)
-            }
+            let (target, stroke) = try record(line)
             let choices: [String]
             if let trace = stroke.trace {
-                choices = engine.decoder.candidates(for: trace)
+                choices = engine.decoder.candidates(for: trace, assisted: assisted)
             } else if let tap = stroke.points.first {
                 choices = [String(UnicodeScalar(QWERTY.letters[QWERTY.nearest(tap)]))]
             } else {

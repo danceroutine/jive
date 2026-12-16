@@ -4,3 +4,8 @@ jive/Resources/Emoji.tsv linguist-generated=true
 jiveTests/Fixtures/Gestures.tsv linguist-generated=true
 jiveTests/Fixtures/Swipeblocked/Cases.tsv linguist-generated=true
 jiveTests/Fixtures/Swipeblocked/*.json linguist-generated=true
+*.pte binary
+
+# Preserve the upstream notices verbatim, including the checksum-pinned model license.
+jive/Resources/FUTO-Model-License.txt -text whitespace=-blank-at-eol
+jive/Resources/Runtime-Notices.txt -text whitespace=-blank-at-eol

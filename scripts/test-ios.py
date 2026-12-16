@@ -44,7 +44,7 @@ def delete_simulator(device):
     return False
 
 
-def run_tests(runtime_version, action, arguments):
+def run_tests(runtime_version, appearance, action, arguments):
     interrupted = None
 
     def record_signal(signum, _frame):
@@ -68,11 +68,16 @@ def run_tests(runtime_version, action, arguments):
     status = 0
     try:
         print(f"Created local test simulator {device}.", flush=True)
+        if appearance and not interrupted:
+            subprocess.run([*SIMCTL, "bootstatus", device, "-b"], check=True, timeout=180)
+            if not interrupted:
+                subprocess.run([*SIMCTL, "ui", device, "appearance", appearance], check=True, timeout=30)
         if not interrupted:
             command = [
                 "xcrun", "xcodebuild", "-project", str(PROJECT), "-scheme", "jive",
                 "-destination", f"platform=iOS Simulator,id={device}",
-                "-parallel-testing-enabled", "NO", "CODE_SIGNING_ALLOWED=NO",
+                # Simulator ad hoc signing embeds the App Group for both the app and extension.
+                "-parallel-testing-enabled", "NO",
                 *arguments, action,
             ]
             with subprocess.Popen(command, start_new_session=True) as build:
@@ -111,6 +116,7 @@ def main():
         allow_abbrev=False,
     )
     parser.add_argument("--runtime", help="installed iOS version or runtime identifier (defaults to the newest compatible runtime)")
+    parser.add_argument("--appearance", choices=["light", "dark"], help="set the disposable simulator's appearance")
     parser.add_argument("--test-without-building", action="store_true", help="reuse existing build products")
     options, arguments = parser.parse_known_args()
     managed_options = {"project", "workspace", "scheme", "destination", "parallel-testing-enabled", "DVTSimulatorSetLocation", "xctestrun"}
@@ -121,10 +127,10 @@ def main():
     action = "test-without-building" if options.test_without_building else "test"
     try:
         if options.test_without_building or any(x.split("=")[0] == "-derivedDataPath" for x in arguments):
-            return run_tests(options.runtime, action, arguments)
+            return run_tests(options.runtime, options.appearance, action, arguments)
         with tempfile.TemporaryDirectory(prefix="jive-derived-") as derived:
-            return run_tests(options.runtime, action, ["-derivedDataPath", derived, *arguments])
-    except (subprocess.CalledProcessError, ValueError, OSError) as error:
+            return run_tests(options.runtime, options.appearance, action, ["-derivedDataPath", derived, *arguments])
+    except (subprocess.SubprocessError, ValueError, OSError) as error:
         print(error, file=sys.stderr)
         return 1
 
