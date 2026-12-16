@@ -15,6 +15,7 @@
 		18CC6043CF463E32CAB94F42 /* Spelling.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9394B80BCD0EA8F3F0F2FA89 /* Spelling.swift */; };
 		1B123D777BB03EF3C2F057C0 /* CandidateBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = BEAAE2B3AB503FF329BC0BC5 /* CandidateBar.swift */; };
 		289A590CF7C1D16CBD5388C5 /* QWERTY.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18128EEB3AC6CF4FA08CBD7C /* QWERTY.swift */; };
+		2909F6005AE6B6345ABC5EAA /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = D62B94FB2452E278313F1C6C /* AppIcon.icon */; };
 		2A82D001AB22EE3691868851 /* WelcomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAB3A73EE5ED12C6E9A2EDA4 /* WelcomeView.swift */; };
 		2B4098119CC927B6F5402A99 /* English.lexicon in Resources */ = {isa = PBXBuildFile; fileRef = 295E212C9722CD1BC9E30F4C /* English.lexicon */; };
 		33055240F02595E7C15D1DCB /* TypingEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19CD089EE2E40BBF5247FACE /* TypingEngine.swift */; };
@@ -124,6 +125,7 @@
 		AF62348A0A8D32AE9DFBE3F0 /* LetterStroke.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LetterStroke.swift; sourceTree = "<group>"; };
 		BEAAE2B3AB503FF329BC0BC5 /* CandidateBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CandidateBar.swift; sourceTree = "<group>"; };
 		C8868894D407173DDCE27B39 /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signing.xcconfig; sourceTree = "<group>"; };
+		D62B94FB2452E278313F1C6C /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = AppIcon.icon; sourceTree = "<group>"; };
 		D6C762C36A2005FAA2688932 /* KeyboardPreferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardPreferences.swift; sourceTree = "<group>"; };
 		DAB3A73EE5ED12C6E9A2EDA4 /* WelcomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WelcomeView.swift; sourceTree = "<group>"; };
 		DC7E1E79D079E6094C7FF69A /* KeyboardTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardTests.swift; sourceTree = "<group>"; };
@@ -209,6 +211,7 @@
 				B21BD4AF01EBE87197FE6135 /* Features */,
 				145F5A94BE93B0118534556E /* Infrastructure */,
 				8565A081E3FD98EA75781B97 /* Resources */,
+				D62B94FB2452E278313F1C6C /* AppIcon.icon */,
 				1374B197E25537F527E178BF /* Assets.xcassets */,
 				09ABC11E919A24D2EF696A51 /* JiveApp.swift */,
 				3B8C2E7A063D7FCA19686656 /* PrivacyInfo.xcprivacy */,
@@ -405,6 +408,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				2909F6005AE6B6345ABC5EAA /* AppIcon.icon in Resources */,
 				6AE3CCD5501AD9700ECE4F37 /* Assets.xcassets in Resources */,
 				879BCE1298DD35A515DB9146 /* Emoji.tsv in Resources */,
 				D1AB90392F27E17410AC7E12 /* English.lexicon in Resources */,
