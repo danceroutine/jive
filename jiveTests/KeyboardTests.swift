@@ -15,6 +15,12 @@ final class KeyboardTests: XCTestCase {
         XCTAssertTrue(failures.isEmpty, failures.joined(separator: "\n"))
     }
 
+    func testPleaseWinsItsSwipeAndPleeeeeaseSurvivesTypingAndExplicitSave() throws {
+        let engine = try TypingEngine(words: EnglishVocabulary.bundled().words, model: EnglishSwipeModel.load())
+        let failures = SwipeRegression.pleaseFailures(engine: engine)
+        XCTAssertTrue(failures.isEmpty, failures.joined(separator: "\n"))
+    }
+
     func testAdjacentSwipesDoNotRewriteAlreadyEnteredWords() throws {
         let doc = TestDocument()
         doc.text = "left wing"

@@ -59,10 +59,56 @@ enum SwipeRegression {
         return stroke
     }
 
-    /// Both words must land on the first swipe, without selecting an alternative or saving a spelling.
     static func duckingAndFuckingFailures(engine: TypingEngine) -> [String] {
+        firstChoiceFailures(for: ["ducking", "fucking"], engine: engine)
+    }
+
+    static func pleaseFailures(engine: TypingEngine) -> [String] {
+        let stretched = "pleeeeease"
+        var failures = firstChoiceFailures(for: ["please"], engine: engine)
+
+        // A single extra e is close enough to look like a typo. The README uses five in a row.
+        for word in ["please", "pleease", stretched] {
+            let doc = TestDocument()
+            doc.text = "Say "
+            let session = KeyboardSession(document: doc, engine: engine)
+            session.autoCorrect = true
+            for letter in word { session.type(String(letter)) }
+            session.space(at: 1)
+            if doc.text != "Say " + word + " " {
+                failures.append("Typing \(word) and pressing Space produced '\(doc.text)'")
+            }
+        }
+
+        // Consecutive e's share a key. After an explicit save, either spelling must be selectable.
+        guard let trace = gesture("please").trace else { return failures }
+        var personalized = engine
+        personalized.learn(stretched)
+        for assisted in [false, true] {
+            for word in ["please", stretched] {
+                let doc = TestDocument()
+                doc.text = "Say "
+                let session = KeyboardSession(document: doc, engine: personalized)
+                session.swipeAssistance = assisted
+                session.swipe(trace)
+                guard session.options.contains(word) else {
+                    failures.append("Missing \(word) after saving \(stretched), assistance \(assisted)")
+                    continue
+                }
+                session.choose(word)
+                session.space(at: 1)
+                if doc.text != "Say " + word + " " {
+                    failures.append("Choosing \(word) with assistance \(assisted) produced '\(doc.text)'")
+                }
+            }
+        }
+        return failures
+    }
+
+    /// Each word must land on the first swipe, without selecting an alternative or saving a spelling.
+    private static func firstChoiceFailures(for words: [String], engine: TypingEngine) -> [String] {
         var failures: [String] = []
-        for word in ["ducking", "fucking"] {
+        for word in words {
             guard let trace = gesture(word).trace else {
                 failures.append("Missing swipe for \(word)")
                 continue

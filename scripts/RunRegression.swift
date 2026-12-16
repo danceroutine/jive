@@ -21,12 +21,15 @@ struct RunRegression {
         let words = try EnglishVocabulary(url: url).words
         let model = try EnglishSwipeModel.load(from: url.deletingLastPathComponent())
         let engine = TypingEngine(words: words, model: CheckedModel(runtime: model))
-        let failures = SwipeRegression.duckingAndFuckingFailures(engine: engine)
+        let failures =
+            SwipeRegression.duckingAndFuckingFailures(engine: engine)
+            + SwipeRegression.pleaseFailures(engine: engine)
         guard failures.isEmpty else {
             for failure in failures { print(failure) }
             exit(1)
         }
         print("ducking and fucking each won their own swipes and survived Space with Swipe Assistance on and off")
+        print("please won its swipe, extra letters survived Space and saved pleeeeease remained selectable")
         checkTapCorrections(engine.spelling, words: words)
         let fixtures = URL(fileURLWithPath: "jiveTests/Fixtures")
         let gestures = fixtures.appending(path: "Gestures.tsv")
