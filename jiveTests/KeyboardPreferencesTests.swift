@@ -84,12 +84,12 @@ final class KeyboardPreferencesTests: XCTestCase {
         var options = KeyboardPreferences()
         options[.swipeAssistance] = false
         options[.corrections] = false
-        keyboard.hostCapitalization = false
+        keyboard.hostCapitalization = .none
         keyboard.reloadPreferences(options)
         XCTAssertFalse(keyboard.session.autoCorrect)
         XCTAssertFalse(keyboard.session.swipeAssistance)
         XCTAssertFalse(keyboard.session.capitalize)
-        keyboard.hostCapitalization = true
+        keyboard.hostCapitalization = .sentences
         keyboard.reloadPreferences(KeyboardPreferences())
         XCTAssertTrue(keyboard.session.autoCorrect)
         XCTAssertTrue(keyboard.session.swipeAssistance)

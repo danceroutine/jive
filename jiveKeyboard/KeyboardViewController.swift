@@ -20,6 +20,7 @@ final class KeyboardViewController: UIInputViewController {
             control.addTarget(
                 self, action: #selector(UIInputViewController.handleInputModeList(from:with:)), for: .allTouchEvents)
         }
+        keyboard.advanceInputMode = { [weak self] in self?.advanceToNextInputMode() }
         view.addSubview(keyboard)
         NotificationCenter.default.addObserver(
             self, selector: #selector(hostBecameActive), name: .NSExtensionHostDidBecomeActive, object: nil)
@@ -40,6 +41,7 @@ final class KeyboardViewController: UIInputViewController {
     }
 
     @objc private func hostBecameActive() {
+        sync(onlyIfTraitsChanged: true)
         keyboard.reloadPreferences()
     }
 
@@ -51,38 +53,42 @@ final class KeyboardViewController: UIInputViewController {
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         keyboard.needsGlobe = needsInputModeSwitchKey
-        syncTraitsIfNeeded()
+        sync(onlyIfTraitsChanged: true)
         height?.constant = contentHeight
     }
 
-    override func textWillChange(_ textInput: UITextInput?) { syncTraitsIfNeeded() }
+    override func textWillChange(_ textInput: UITextInput?) { sync(onlyIfTraitsChanged: true) }
     override func textDidChange(_ textInput: UITextInput?) { sync() }
     override func selectionDidChange(_ textInput: UITextInput?) { sync() }
 
-    private func syncTraitsIfNeeded() {
+    private func sync(reset: Bool = false, onlyIfTraitsChanged: Bool = false) {
         guard let keyboard else { return }
         let proxy = textDocumentProxy
-        if keyboard.layout.type != (proxy.keyboardType ?? .default)
-            || keyboard.returnLabel != (proxy.returnKeyType ?? .default).jiveLabel
-        {
-            sync()
-        }
-    }
-
-    private func sync(reset: Bool = false) {
-        guard let keyboard else { return }
-        let proxy = textDocumentProxy
-        keyboard.hostCapitalization = proxy.autocapitalizationType != UITextAutocapitalizationType.none
-        keyboard.overrideUserInterfaceStyle =
+        // During initial layout the public getter can return nil before the host connects.
+        // Read its Objective-C result directly to avoid Swift's non-optional UUID bridge.
+        let getter = #selector(getter: UITextDocumentProxy.documentIdentifier)
+        let identifier = proxy.perform(getter)?.takeUnretainedValue() as? UUID
+        let newDocument = reset || documentID != identifier
+        let type = proxy.keyboardType ?? .default
+        let capitalization = proxy.autocapitalizationType ?? .sentences
+        let label = (proxy.returnKeyType ?? .default).jiveLabel
+        let style: UIUserInterfaceStyle =
             switch proxy.keyboardAppearance {
             case .light: .light
             case .dark: .dark
             default: .unspecified
             }
-        keyboard.returnLabel = (proxy.returnKeyType ?? .default).jiveLabel
-        keyboard.hostChanged(
-            keyboardType: proxy.keyboardType ?? .default, reset: reset || documentID != proxy.documentIdentifier)
-        documentID = proxy.documentIdentifier
+        if onlyIfTraitsChanged && !newDocument && keyboard.layout.type == type
+            && keyboard.hostCapitalization == capitalization && keyboard.returnLabel == label
+            && keyboard.overrideUserInterfaceStyle == style
+        {
+            return
+        }
+        documentID = identifier
+        keyboard.hostCapitalization = capitalization
+        keyboard.overrideUserInterfaceStyle = style
+        keyboard.returnLabel = label
+        keyboard.hostChanged(keyboardType: type, reset: newDocument)
         height?.constant = contentHeight
     }
 

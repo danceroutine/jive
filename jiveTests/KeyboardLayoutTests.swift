@@ -62,6 +62,61 @@ final class KeyboardLayoutTests: XCTestCase {
         XCTAssertEqual(doc.text, "\n")
     }
 
+    func testHostCapitalizationChangesOnTheSameLayoutAndHonorsTheUserSwitch() {
+        let doc = TestDocument()
+        let keyboard = KeyboardView(document: doc)
+        var preferences = KeyboardPreferences()
+        preferences[.capitals] = true
+        keyboard.reloadPreferences(preferences)
+        for (mode, expected) in [
+            (UITextAutocapitalizationType.words, "Lo"), (.sentences, "lo"), (.allCharacters, "LO"), (.none, "lo"),
+        ] {
+            doc.text = "Ada "
+            keyboard.hostCapitalization = mode
+            keyboard.hostChanged()
+            keyboard.activate(.character("l"))
+            keyboard.activate(.character("o"))
+            XCTAssertEqual(doc.text, "Ada " + expected)
+        }
+        doc.text = ""
+        keyboard.hostCapitalization = .allCharacters
+        preferences[.capitals] = false
+        keyboard.reloadPreferences(preferences)
+        keyboard.activate(.character("a"))
+        XCTAssertEqual(doc.text, "a")
+    }
+
+    func testGlobeAccessibilityAdvancesOnceAndLeavesTouchHandlingToTheSystem() throws {
+        let keyboard = KeyboardView(document: TestDocument())
+        var advances = 0
+        keyboard.needsGlobe = true
+        let globe = try XCTUnwrap(keys(keyboard).first { $0.action == .globe })
+        XCTAssertFalse(globe.accessibilityActivate())
+        keyboard.advanceInputMode = { advances += 1 }
+        XCTAssertTrue(globe.accessibilityActivate())
+        XCTAssertEqual(advances, 1)
+        keyboard.activate(.globe)
+        XCTAssertEqual(advances, 1)
+    }
+
+    func testDictionaryStatusCannotSelectOrSaveAnObscuredCandidate() throws {
+        let bar = CandidateBar()
+        bar.set(words: ["word"], literal: "word")
+        bar.set(words: ["word"], literal: "word", message: "Loading dictionary…")
+        let status = try XCTUnwrap(bar.subviews.compactMap { $0 as? UILabel }.first)
+        XCTAssertEqual(status.text, "Loading dictionary…")
+        XCTAssertFalse(status.isUserInteractionEnabled)
+        XCTAssertFalse(bar.subviews.contains { $0 is UIButton })
+
+        var chosen: String?
+        bar.choose = { chosen = $0 }
+        bar.set(words: ["word"], literal: "word")
+        XCTAssertNil(status.superview)
+        let word = try XCTUnwrap(bar.subviews.first { $0.accessibilityIdentifier == "candidate.word" } as? UIButton)
+        word.sendActions(for: .touchUpInside)
+        XCTAssertEqual(chosen, "word")
+    }
+
     func testFieldTransitionsClearTransientInputAndPreserveManualPlaneWithinAField() throws {
         let doc = TestDocument()
         let keyboard = KeyboardView(document: doc)

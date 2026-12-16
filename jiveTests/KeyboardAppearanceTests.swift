@@ -50,3 +50,134 @@ final class KeyboardAppearanceTests: XCTestCase {
         }
     }
 }
+
+@MainActor
+final class KeyboardInteractionTests: XCTestCase {
+    private func key(_ action: KeyCap.Action, on keyboard: KeyboardView) throws -> KeyCap {
+        try XCTUnwrap(keyboard.subviews.compactMap { $0 as? KeyCap }.first { $0.action == action })
+    }
+
+    func testLongSuggestionListsKeepOnlyNearbyButtonsAndAllowSelectionAtEitherEnd() throws {
+        let bar = CandidateBar()
+        bar.frame = CGRect(x: 0, y: 0, width: 390, height: 45)
+        var chosen: [String] = []
+        bar.choose = { chosen.append($0) }
+        bar.set(words: (0..<500).map(String.init), literal: nil)
+        bar.layoutIfNeeded()
+        XCTAssertEqual(bar.contentSize.width, 500 * 130)
+        for index in [499, 250, 0] {
+            bar.contentOffset = CGPoint(x: CGFloat(min(index, 497)) * 130, y: 0)
+            bar.layoutIfNeeded()
+            let buttons = bar.subviews.compactMap { $0 as? UIButton }
+            XCTAssertLessThanOrEqual(buttons.count, 10)
+            let button = try XCTUnwrap(buttons.first { $0.currentTitle == String(index) })
+            XCTAssertTrue(bar.bounds.contains(button.frame))
+            button.sendActions(for: .touchUpInside)
+        }
+        XCTAssertEqual(chosen, ["499", "250", "0"])
+    }
+
+    func testRemovingKeyboardStopsRepeatingDelete() async throws {
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        let document = TestDocument()
+        document.text = "keep deleting"
+        let keyboard = KeyboardView(document: document)
+        window.addSubview(keyboard)
+        let delete = try key(.delete, on: keyboard)
+        keyboard.began(delete, at: .zero)
+        XCTAssertEqual(document.text, "keep deletin")
+        for _ in 0..<100 {
+            if document.text != "keep deletin" { break }
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        let atRemoval = document.text
+        XCTAssertNotEqual(atRemoval, "keep deletin")
+        keyboard.removeFromSuperview()
+        try await Task.sleep(for: .milliseconds(200))
+        XCTAssertEqual(document.text, atRemoval)
+    }
+
+    func testHoldingDeleteToExitEmptyEmojiSearchLeavesDocumentAlone() async throws {
+        let document = TestDocument()
+        document.text = "untouched"
+        let keyboard = KeyboardView(document: document)
+        keyboard.toggleEmoji()
+        let picker = try XCTUnwrap(keyboard.subviews.compactMap { $0 as? EmojiPicker }.first)
+        let search = try XCTUnwrap(
+            picker.subviews.compactMap { $0 as? UIButton }.first { $0.currentTitle == "Search Emoji" })
+        search.sendActions(for: .touchUpInside)
+        let delete = try key(.delete, on: keyboard)
+        keyboard.began(delete, at: .zero)
+        try await Task.sleep(for: .milliseconds(550))
+        keyboard.ended(delete, at: .zero)
+        XCTAssertEqual(document.text, "untouched")
+    }
+
+    func testRebuildingKeysCancelsAnUnfinishedPressAndABCAlwaysReturnsToLetters() throws {
+        let document = TestDocument()
+        let keyboard = KeyboardView(document: document)
+        let oldKey = try key(.character("e"), on: keyboard)
+        keyboard.began(oldKey, at: .zero)
+        keyboard.emojiKey = true
+        keyboard.ended(oldKey, at: .zero)
+        XCTAssertTrue(document.text.isEmpty)
+        keyboard.activate(.numbers)
+        keyboard.activate(.emoji)
+        let picker = try XCTUnwrap(keyboard.subviews.compactMap { $0 as? EmojiPicker }.first)
+        let close = try XCTUnwrap(picker.subviews.compactMap { $0 as? UIButton }.first { $0.currentTitle == "ABC" })
+        close.sendActions(for: .touchUpInside)
+        XCTAssertNil(picker.superview)
+        _ = try key(.character("e"), on: keyboard)
+    }
+
+    func testStationaryHoldKeepsTheDefaultWhenTheMenuHitsTheScreenEdge() async throws {
+        let document = TestDocument()
+        let keyboard = KeyboardView(document: document, keyboardType: .URL)
+        keyboard.frame = CGRect(x: 0, y: 0, width: 375, height: keyboard.layout.portraitHeight)
+        keyboard.layoutIfNeeded()
+        let key = try key(.character(".com"), on: keyboard)
+        let point = CGPoint(x: key.frame.midX, y: key.frame.midY)
+        keyboard.began(key, at: point)
+        let menu = try XCTUnwrap(keyboard.subviews.compactMap { $0 as? UIStackView }.first)
+        for _ in 0..<100 {
+            if !menu.isHidden { break }
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        XCTAssertFalse(menu.isHidden)
+        keyboard.ended(key, at: point)
+        XCTAssertEqual(document.text, ".com")
+    }
+
+    func testLongPressCannotSaveAStaleLiteral() throws {
+        let suite = "KeyboardInteractionTests.\(UUID())"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let store = SavedWords(storage: defaults)
+        let document = TestDocument()
+        let keyboard = KeyboardView(document: document, savedWords: store)
+        keyboard.session.engine = TypingEngine(words: ["the"])
+        keyboard.session.shift = .off
+        keyboard.activate(.character("a"))
+        let bar = try XCTUnwrap(keyboard.subviews.compactMap { $0 as? CandidateBar }.first)
+        document.text = "different"
+        bar.save?("a")
+        XCTAssertEqual(document.text, "different")
+        XCTAssertTrue(store.personal.isEmpty)
+        XCTAssertTrue(keyboard.session.typed.isEmpty)
+    }
+
+    func testShiftAndReturnKeyLabelsTrackChangesAfterRepeatedRefreshes() throws {
+        let keyboard = KeyboardView(document: TestDocument())
+        keyboard.session.shift = .once
+        keyboard.hostChanged()
+        let letter = try key(.character("a"), on: keyboard)
+        XCTAssertEqual(letter.accessibilityLabel, "A")
+        keyboard.activate(.character("a"))
+        keyboard.hostChanged()
+        XCTAssertEqual(letter.accessibilityLabel, "a")
+        keyboard.returnLabel = "send"
+        keyboard.hostChanged()
+        XCTAssertEqual(try key(.enter, on: keyboard).accessibilityLabel, "send")
+    }
+}

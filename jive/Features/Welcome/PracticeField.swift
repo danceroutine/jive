@@ -59,6 +59,7 @@ struct PracticeField: UIViewRepresentable {
                 input.addSubview(footer)
                 let keys = KeyboardView(document: self, keyboardType: type)
                 keys.returnLabel = field.returnKeyType.jiveLabel
+                keys.hostCapitalization = field.autocapitalizationType
                 keys.hostChanged()
                 keys.frame = CGRect(x: 0, y: 0, width: 402, height: height)
                 keys.autoresizingMask = [.flexibleWidth]

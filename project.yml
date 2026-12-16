@@ -95,6 +95,7 @@ targets:
     settings:
       base:
         TARGETED_DEVICE_FAMILY: "1"
+        OTHER_SWIFT_FLAGS: "$(inherited) -Xcc -Wno-incomplete-umbrella"
         PRODUCT_BUNDLE_IDENTIFIER: com.dumplingtechnologies.jiveTests
   jiveUITests:
     type: bundle.ui-testing

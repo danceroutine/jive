@@ -171,7 +171,7 @@ final class KeyCap: UIControl {
     }
 
     override func beginTracking(_ touch: UITouch, with event: UIEvent?) -> Bool {
-        keyboard?.began(self, touch: touch)
+        keyboard?.began(self, at: touch.location(in: keyboard))
         return true
     }
     override func continueTracking(_ touch: UITouch, with event: UIEvent?) -> Bool {
@@ -181,13 +181,20 @@ final class KeyCap: UIControl {
         return true
     }
     override func endTracking(_ touch: UITouch?, with event: UIEvent?) {
-        keyboard?.ended(self, touch: touch)
+        keyboard?.ended(self, at: touch?.location(in: keyboard))
     }
     override func cancelTracking(with event: UIEvent?) {
         keyboard?.cancel(self)
     }
     override func accessibilityActivate() -> Bool {
-        keyboard?.activate(action)
+        guard let keyboard else { return false }
+        if action == .globe {
+            // VoiceOver activation has no touch event for the system's input mode menu.
+            guard let advance = keyboard.advanceInputMode else { return false }
+            advance()
+        } else {
+            keyboard.activate(action)
+        }
         return true
     }
 }

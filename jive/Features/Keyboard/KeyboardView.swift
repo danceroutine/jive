@@ -11,11 +11,14 @@ final class KeyboardView: UIView {
     private var picker: EmojiPicker?
     private var searching = false
     var configureGlobe: ((UIControl) -> Void)?
-    var hostCapitalization = true
+    var advanceInputMode: (() -> Void)?
+    var hostCapitalization: UITextAutocapitalizationType = .sentences
     private var preferences = KeyboardPreferences()
-    private let savedWords = SavedWords()
+    private let savedWords: SavedWords
     private let bar = CandidateBar()
     private var rows: [[KeyCap]] = []
+    private var renderedShift: KeyboardSession.Shift?
+    private var renderedReturnLabel: String?
     private(set) var layout = KeyboardLayout(.default)
     private var plane = KeyboardLayout.Plane.letters
     private var active: KeyCap?
@@ -40,8 +43,9 @@ final class KeyboardView: UIView {
         try TypingEngine(words: EnglishVocabulary.bundled().words, model: try? EnglishSwipeModel.load())
     }
 
-    init(document: KeyboardDocument, keyboardType: UIKeyboardType = .default) {
+    init(document: KeyboardDocument, keyboardType: UIKeyboardType = .default, savedWords: SavedWords = SavedWords()) {
         session = KeyboardSession(document: document)
+        self.savedWords = savedWords
         super.init(frame: .zero)
         layer.cornerRadius = 29
         layer.cornerCurve = .continuous
@@ -76,6 +80,11 @@ final class KeyboardView: UIView {
     }
     required init?(coder: NSCoder) { fatalError() }
 
+    override func willMove(toWindow newWindow: UIWindow?) {
+        if newWindow == nil, let active { cancel(active) }
+        super.willMove(toWindow: newWindow)
+    }
+
     private func loadVocabulary() {
         loading?.cancel()
         loading = Task { [weak self] in
@@ -92,14 +101,21 @@ final class KeyboardView: UIView {
         }
     }
 
-    private var shouldCapitalize: Bool {
-        preferences[.capitals] && hostCapitalization && !layout.isAddress && !layout.isPad
+    private var capitalization: KeyboardSession.Capitalization {
+        switch hostCapitalization {
+        case .none: .none
+        case .words: .words
+        case .allCharacters: .allCharacters
+        case .sentences: .sentences
+        @unknown default: .sentences
+        }
     }
 
     private func applyPreferences() {
         session.autoCorrect = preferences[.corrections]
         session.swipeAssistance = preferences[.swipeAssistance]
-        session.capitalize = shouldCapitalize
+        session.capitalization = capitalization
+        session.capitalize = preferences[.capitals] && hostCapitalization != .none && !layout.isAddress && !layout.isPad
         session.reset()
     }
 
@@ -140,14 +156,23 @@ final class KeyboardView: UIView {
             updatePreferences(KeyboardPreferences.read(from: KeyboardPreferences.sharedFile) ?? preferences)
             buildKeys()
         } else {
-            session.capitalize = shouldCapitalize
-            session.synchronize()
+            if session.capitalization != capitalization {
+                applyPreferences()
+            } else {
+                session.synchronize()
+            }
             refresh()
         }
     }
 
     private func learn(_ word: String) {
-        guard !word.isEmpty, word.count <= 32, session.document.allowsCorrection else { return }
+        // The host can change the selection while the long press is in progress.
+        guard session.synchronize(), session.typed == word, !word.isEmpty, word.count <= 32,
+            session.document.allowsCorrection
+        else {
+            refresh()
+            return
+        }
         if !savedWords.personal.contains(word) {
             savedWords.personal += [word]
             loadVocabulary()
@@ -158,6 +183,7 @@ final class KeyboardView: UIView {
     }
 
     private func buildKeys() {
+        if let active { cancel(active) }
         for row in rows { for key in row { key.removeFromSuperview() } }
         let slots = layout.rows(plane: plane, needsGlobe: needsGlobe, emojiKey: emojiKey)
         rows = slots.map { row in
@@ -191,7 +217,12 @@ final class KeyboardView: UIView {
     }
 
     private func refresh() {
-        for row in rows { for key in row { key.update() } }
+        // New caps render on creation. Most text changes only affect the suggestion bar.
+        if renderedShift != session.shift || renderedReturnLabel != returnLabel {
+            renderedShift = session.shift
+            renderedReturnLabel = returnLabel
+            for row in rows { for key in row { key.update() } }
+        }
         bar.isHidden = layout.isPad || picker != nil
         guard !layout.isPad else {
             bar.set(words: [], literal: nil)
@@ -207,36 +238,45 @@ final class KeyboardView: UIView {
         QWERTY.Point(Float((point.x - edge) / pitch), Float((point.y - rowTop) / rowPitch))
     }
 
-    func began(_ key: KeyCap, touch: UITouch) {
+    func began(_ key: KeyCap, at point: CGPoint) {
         if let previous = active {
             // Overlapping thumb taps should land in press order.
-            ended(previous, touch: nil)
+            ended(previous, at: nil)
         }
+        guard key.superview === self else { return }
         active = key
         handledHold = false
-        let point = touch.location(in: self)
         stroke = LetterStroke()
         stroke.append(normalized(point))
         trailPath = UIBezierPath()
         trailPath.move(to: point)
         if preferences[.feedback] { UIImpactFeedbackGenerator(style: .light).impactOccurred(intensity: 0.5) }
-        if key.action == .delete { activate(.delete) }
-        if searching || (layout.isPad && key.action != .delete) { return }
+        if key.action == .delete {
+            // Deleting an empty query exits search. The same press must never reach the document.
+            let deletingQuery = searching
+            activate(.delete)
+            if deletingQuery || active !== key { return }
+        } else if searching || layout.isPad {
+            return
+        }
         hold = Task { [weak self, weak key] in
             try? await Task.sleep(for: .milliseconds(410))
-            guard !Task.isCancelled, let self, let key, active === key else { return }
-            switch key.action {
-            case .delete:
-                while !Task.isCancelled {
-                    activate(.delete)
+            if key?.action == .delete {
+                // Never hold the keyboard alive across repeat intervals.
+                while !Task.isCancelled, let key, self?.active === key {
+                    self?.activate(.delete)
                     try? await Task.sleep(for: .milliseconds(85))
                 }
+                return
+            }
+            guard !Task.isCancelled, let self, let key, active === key else { return }
+            switch key.action {
             case .space:
                 cursorX = point.x
                 handledHold = true
                 for row in rows { for cap in row { cap.alpha = 0.45 } }
             case .character(let letter):
-                showAccents(letter, key: key)
+                showAccents(letter, key: key, touchX: point.x)
             default: break
             }
         }
@@ -252,9 +292,7 @@ final class KeyboardView: UIView {
                 session.reset()
             }
         } else if !accents.isHidden {
-            let count = accents.arrangedSubviews.count
-            let width = max(1, accents.bounds.width / CGFloat(count))
-            accentIndex = min(count - 1, max(0, Int((point.x - accents.frame.minX) / width)))
+            accentIndex = accentCell(at: point.x, count: accents.arrangedSubviews.count)
             highlightAccent()
         } else if case .character(let character) = key.action, plane == .letters, !layout.isPad,
             character.first?.isLetter == true, !searching
@@ -268,9 +306,9 @@ final class KeyboardView: UIView {
         }
     }
 
-    func ended(_ key: KeyCap, touch: UITouch?) {
+    func ended(_ key: KeyCap, at point: CGPoint?) {
         guard active === key else { return }
-        if let touch { moved(key, point: touch.location(in: self)) }
+        if let point { moved(key, point: point) }
         let accent = accents.isHidden ? nil : (accents.arrangedSubviews[accentIndex] as? UILabel)?.text
         let trace = stroke.trace
         cancel(key)
@@ -278,6 +316,7 @@ final class KeyboardView: UIView {
             activate(.character(accent))
         } else if !handledHold && key.action != .delete {
             if let trace, session.engine != nil, !searching {
+                lastShift = 0
                 session.swipe(trace)
                 refresh()
             } else {
@@ -289,21 +328,29 @@ final class KeyboardView: UIView {
     func cancel(_ key: KeyCap) {
         guard active === key else { return }
         hold?.cancel()
+        hold = nil
         active = nil
         trail.path = nil
-        cursorX = nil
+        if cursorX != nil {
+            cursorX = nil
+            for row in rows { for cap in row { cap.alpha = 1 } }
+        }
         accents.isHidden = true
-        for row in rows { for cap in row { cap.alpha = 1 } }
     }
 
     func toggleEmoji() {
         guard layout.allowsEmoji else { return }
+        if let active { cancel(active) }
         if let picker {
             picker.removeFromSuperview()
             self.picker = nil
             searching = false
-            bar.isHidden = false
-            refresh()
+            if plane != .letters {
+                plane = .letters
+                buildKeys()
+            } else {
+                refresh()
+            }
             return
         }
         let panel = EmojiPicker(
@@ -385,7 +432,12 @@ final class KeyboardView: UIView {
         }
     }
 
-    private func showAccents(_ value: String, key: KeyCap) {
+    private func accentCell(at x: CGFloat, count: Int) -> Int {
+        let width = max(1, accents.bounds.width / CGFloat(count))
+        return min(count - 1, max(0, Int((x - accents.frame.minX) / width)))
+    }
+
+    private func showAccents(_ value: String, key: KeyCap, touchX: CGFloat) {
         guard layout.type != .asciiCapable, !layout.isPad else { return }
         let choices = [
             "a": "aàáâäæãåā", "e": "eèéêëēėę", "i": "iìíîïī", "o": "oòóôöœõøō",
@@ -403,21 +455,25 @@ final class KeyboardView: UIView {
         handledHold = true
         for view in accents.arrangedSubviews { view.removeFromSuperview() }
         let suffixes = variants[0].count > 1
-        let itemWidth = min(suffixes ? 56 : 34, (bounds.width - 6) / CGFloat(variants.count))
+        let itemWidth = max(1, min(suffixes ? 56 : 34, (bounds.width - 6) / CGFloat(variants.count)))
         let width = CGFloat(variants.count) * itemWidth
         let alignRight = key.frame.midX > bounds.midX
-        for variant in alignRight ? Array(variants.reversed()) : variants {
+        accents.frame = CGRect(
+            x: min(
+                bounds.width - width - 3, max(3, key.frame.midX - (alignRight ? width - itemWidth / 2 : itemWidth / 2))),
+            y: max(3, key.frame.minY - 42), width: width, height: 42)
+        // The screen edge can shift the menu. Keep the default under a stationary finger.
+        accentIndex = accentCell(at: touchX, count: variants.count)
+        var choicesInOrder = Array(variants.dropFirst())
+        if alignRight { choicesInOrder.reverse() }
+        choicesInOrder.insert(variants[0], at: accentIndex)
+        for variant in choicesInOrder {
             let label = UILabel()
             label.text = variant
             label.font = .systemFont(ofSize: suffixes ? 16 : 21)
             label.textAlignment = .center
             accents.addArrangedSubview(label)
         }
-        accents.frame = CGRect(
-            x: min(
-                bounds.width - width - 3, max(3, key.frame.midX - (alignRight ? width - itemWidth / 2 : itemWidth / 2))),
-            y: max(3, key.frame.minY - 42), width: width, height: 42)
-        accentIndex = alignRight ? variants.count - 1 : 0
         highlightAccent()
         accents.isHidden = false
     }
