@@ -46,6 +46,218 @@ final class KeyboardTests: XCTestCase {
         XCTAssertEqual(doc.text, "Other tex to")
     }
 
+    func testResumingAWordDoesNotCorrectItsSuffixInIsolation() {
+        let doc = TestDocument()
+        doc.text = "p"
+        let engine = TypingEngine(words: ["people"])
+        XCTAssertEqual(engine.spelling.suggestions(for: "eople").replacement, "people")
+        let session = KeyboardSession(document: doc, engine: engine)
+        for letter in "eople" { session.type(String(letter)) }
+        XCTAssertTrue(session.options.isEmpty)
+        session.space(at: 3)
+        XCTAssertEqual(doc.text, "people ")
+        for letter in "eople" { session.type(String(letter)) }
+        session.space(at: 4)
+        XCTAssertEqual(doc.text, "people people ")
+    }
+
+    func testCapitalizationAcrossExplicitAndImplicitSpaces() throws {
+        let world = try XCTUnwrap(SwipeRegression.gesture("world").trace)
+        let cases: [(KeyboardSession.Capitalization, String)] = [
+            (.none, "hi world world hi! world"),
+            (.sentences, "Hi world world hi! World"),
+            (.words, "Hi World World Hi! World"),
+            (.allCharacters, "HI WORLD WORLD HI! WORLD"),
+        ]
+        for (mode, expected) in cases {
+            let doc = TestDocument()
+            let session = KeyboardSession(document: doc, engine: Self.engine)
+            session.capitalization = mode
+            session.reset()
+            for letter in "hi" { session.type(String(letter)) }
+            session.space(at: 1)
+            session.swipe(world)
+            session.swipe(world)
+            for letter in "hi!" { session.type(String(letter)) }
+            session.swipe(world)
+            XCTAssertEqual(doc.text, expected, "\(mode)")
+        }
+    }
+
+    func testContinuationFollowsShiftAndCapitalizationPreference() {
+        let doc = TestDocument()
+        doc.text = "Hello. "
+        let session = KeyboardSession(document: doc, engine: Self.engine)
+        XCTAssertEqual(session.options.first, "The")
+        session.choose("The")
+        XCTAssertEqual(doc.text, "Hello. The ")
+        session.capitalization = .allCharacters
+        session.reset()
+        XCTAssertEqual(session.options.first, "THE")
+        session.capitalize = false
+        session.reset()
+        XCTAssertEqual(session.options.first, "the")
+        session.shift = .locked
+        XCTAssertEqual(session.options.first, "THE")
+    }
+
+    private final class LimitedDocument: KeyboardDocument {
+        var text = ""
+        var limit = 3
+        var contextLimit: Int? = .max
+        var protectedLength = 0
+        var truncates = false
+        var before: String? {
+            guard let contextLimit else { return nil }
+            var visible = text[...]
+            while visible.utf16.count > contextLimit { visible = visible.dropFirst() }
+            return String(visible)
+        }
+        var after: String? { "" }
+        var hasSelection: Bool { false }
+        var allowsCorrection: Bool { true }
+        func insert(_ value: String) {
+            if truncates {
+                text += value.prefix(limit - text.count)
+            } else if text.count + value.count <= limit {
+                text += value
+            }
+        }
+        func deleteOne() { if text.count > protectedLength { text.removeLast() } }
+        func move(_ offset: Int) {}
+    }
+
+    func testHiddenContextConsumesShiftAndSpacesSwipesWithoutClaimingAnEditableRange() throws {
+        let doc = LimitedDocument()
+        doc.contextLimit = nil
+        doc.limit = 40
+        let session = KeyboardSession(document: doc, engine: Self.engine)
+        for letter in "teh" { session.type(String(letter)) }
+        XCTAssertTrue(session.options.isEmpty)
+        session.space(at: 1)
+        for letter in "hi\nhi" { session.type(String(letter)) }
+        session.space(at: 2)
+        session.swipe(try XCTUnwrap(SwipeRegression.gesture("cat").trace))
+        session.swipe(try XCTUnwrap(SwipeRegression.gesture("dog").trace))
+        XCTAssertTrue(session.options.isEmpty)
+        session.type("a")
+        XCTAssertEqual(doc.text, "Teh hi\nHi cat dog a")
+    }
+
+    func testRejectedDeletionLeavesTheCompositionIntact() {
+        let doc = LimitedDocument()
+        doc.protectedLength = 3
+        let session = KeyboardSession(document: doc, engine: Self.engine)
+        for letter in "teh" { session.type(String(letter)) }
+        session.backspace()
+        XCTAssertEqual(session.typed, "Teh")
+        doc.limit = 10
+        session.space(at: 2)
+        XCTAssertEqual(doc.text, "Teh ")
+    }
+
+    func testPartialDeletionRestoresOnlyTheRemovedSuffix() {
+        let doc = LimitedDocument()
+        doc.limit = 20
+        doc.protectedLength = 2
+        let session = KeyboardSession(document: doc, engine: Self.engine)
+        for letter in "teh" { session.type(String(letter)) }
+        session.space(at: 2)
+        XCTAssertEqual(doc.text, "Teh ")
+    }
+
+    func testTruncatedInsertionCannotClaimMatchingTextThatAlreadyExisted() throws {
+        let doc = LimitedDocument()
+        doc.text = "ha"
+        doc.limit = 4
+        doc.truncates = true
+        let session = KeyboardSession(document: doc, engine: TypingEngine(words: ["haha"]))
+        session.addressEntry = true
+        session.swipe(try XCTUnwrap(SwipeRegression.gesture("haha").trace))
+        XCTAssertEqual(doc.text, "haha")
+        XCTAssertTrue(session.options.isEmpty)
+        session.backspace()
+        XCTAssertEqual(doc.text, "hah")
+    }
+
+    func testClippedContextDoesNotAddASecondSpaceOrArmUndo() {
+        let doc = LimitedDocument()
+        doc.text = "here "
+        doc.limit = 20
+        doc.contextLimit = 3
+        let session = KeyboardSession(document: doc, engine: Self.engine)
+        for letter in "teh" { session.type(String(letter)) }
+        session.space(at: 1)
+        XCTAssertEqual(doc.text, "here the ")
+        session.backspace()
+        XCTAssertEqual(doc.text, "here the")
+    }
+
+    func testUndoSurvivesTheFirstClippingOfLeadingContext() {
+        for length in 6...8 {
+            let doc = LimitedDocument()
+            doc.text = "here "
+            doc.limit = 20
+            doc.contextLimit = length
+            let session = KeyboardSession(document: doc, engine: Self.engine)
+            for letter in "teh" { session.type(String(letter)) }
+            session.space(at: 1)
+            XCTAssertEqual(doc.text, "here the ")
+            session.backspace()
+            XCTAssertEqual(doc.text, "here teh")
+        }
+    }
+
+    func testCorrectionAfterASwipePreservesTheImplicitSpaceInClippedContext() throws {
+        let cat = try XCTUnwrap(SwipeRegression.gesture("cat").trace)
+        for emoji in ["", "🧐", "👨‍👨‍👧‍👧", "🏋🏻‍♀️"] {
+            for distance in 0...20 {
+                let doc = LimitedDocument()
+                let initial = "here is some longer text" + emoji + String(repeating: "w", count: distance)
+                doc.text = initial
+                doc.limit = 60
+                doc.contextLimit = 20
+                let session = KeyboardSession(document: doc, engine: Self.engine)
+                session.swipe(cat)
+                // A swipe directly after an emoji leaves spacing to the user.
+                // In both cases the following typed word needs a separator after “cat”.
+                let afterSwipe = initial + (distance == 0 && !emoji.isEmpty ? "cat" : " cat")
+                XCTAssertEqual(doc.text, afterSwipe)
+                for letter in "teh" { session.type(String(letter)) }
+                session.space(at: 1)
+                XCTAssertEqual(doc.text, afterSwipe + " the ")
+                session.backspace()
+                XCTAssertEqual(doc.text, afterSwipe + " teh")
+            }
+        }
+    }
+
+    func testRejectedSwipeCannotReplaceOrUndoAnIdenticalExistingWord() throws {
+        let doc = LimitedDocument()
+        doc.text = "to"
+        let session = KeyboardSession(document: doc, engine: Self.engine)
+        session.addressEntry = true
+        session.swipe(try XCTUnwrap(SwipeRegression.gesture("to").trace))
+        XCTAssertTrue(session.options.isEmpty)
+        session.choose("too")
+        XCTAssertEqual(doc.text, "to")
+        session.backspace()
+        XCTAssertEqual(doc.text, "t")
+    }
+
+    func testLengthLimitPreservesTypedWordWhenCorrectionOrChoiceIsRejected() {
+        for automatic in [true, false] {
+            let doc = LimitedDocument()
+            let session = KeyboardSession(document: doc, engine: Self.engine)
+            for letter in "teh" { session.type(String(letter)) }
+            XCTAssertTrue(session.options.contains("The"))
+            if automatic { session.space(at: 2) } else { session.choose("The") }
+            XCTAssertEqual(doc.text, "Teh")
+            session.backspace()
+            XCTAssertEqual(doc.text, "Te")
+        }
+    }
+
     func testConfidentTranspositionIsReversible() {
         let doc = TestDocument()
         let session = KeyboardSession(document: doc, engine: Self.engine)

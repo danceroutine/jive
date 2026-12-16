@@ -3,6 +3,7 @@ import Foundation
 /// Owns only the active composition. A host edit or selection invalidates every replaceable range.
 @MainActor final class KeyboardSession {
     enum Shift { case off, once, locked }
+    enum Capitalization { case none, words, sentences, allCharacters }
 
     private struct Commit {
         let inserted: String
@@ -16,6 +17,7 @@ import Foundation
     var swipeAssistance = true
     var autoCorrect = true
     var capitalize = true
+    var capitalization = Capitalization.sentences
     var addressEntry = false
     var asciiOnly = false
     /// Distance between letter rows in units of one column of the active keyboard.
@@ -23,6 +25,8 @@ import Foundation
     var shift = Shift.off
     private(set) var typed = ""
     private var recent: Commit?
+    private var followsSwipe = false
+    private var editPrefix = ""
     private var expectedBefore: String?
     private var expectedAfter: String?
     private var spelling: Spelling.Suggestions?
@@ -38,11 +42,12 @@ import Foundation
         if let recent { return recent.alternatives }
         guard !addressEntry else { return [] }
         if !typed.isEmpty {
-            return distinct([typed] + (spelling?.options ?? []))
+            let suggestions = spelling?.options ?? []
+            return distinct([typed] + (uppercaseWords ? suggestions.map { $0.uppercased() } : suggestions))
         }
-        guard document.allowsCorrection, let before = document.before, before.last == " " else { return [] }
+        guard document.allowsCorrection, let before = expectedBefore, before.last == " " else { return [] }
         let last = before.split(whereSeparator: \.isWhitespace).last?.lowercased() ?? ""
-        return Self.continuations[last] ?? ["the", "I", "you"]
+        return distinct((Self.continuations[last] ?? ["the", "I", "you"]).map { cased($0) })
     }
 
     private static let continuations = [
@@ -74,25 +79,43 @@ import Foundation
     func reset() {
         typed = ""
         recent = nil
+        followsSwipe = false
+        editPrefix = ""
         lastSpace = 0
         spelling = nil
         remember()
-        if shift != .locked { shift = shouldCapitalize ? .once : .off }
+        updateShift()
     }
 
-    private var shouldCapitalize: Bool {
+    private func shouldCapitalize(afterSpace: Bool = false, fallback: String = "") -> Bool {
         guard capitalize else { return false }
-        let before = document.before ?? ""
-        return before.isEmpty || before.hasSuffix("\n")
-            || (before.last == " " && before.last(where: { !$0.isWhitespace }).map { ".!?".contains($0) } == true)
+        let before = expectedBefore ?? fallback
+        switch capitalization {
+        case .none: return false
+        case .allCharacters: return true
+        case .words: return afterSpace || before.isEmpty || before.last?.isWhitespace == true
+        case .sentences:
+            if afterSpace && expectedBefore == nil { return false }
+            return before.isEmpty || before.last?.isNewline == true
+                || ((afterSpace || before.last?.isWhitespace == true)
+                    && before.last(where: { !$0.isWhitespace }).map { ".!?".contains($0) } == true)
+        }
     }
 
-    private func cased(_ word: String) -> String {
-        switch shift {
-        case .off: word
-        case .once: word.prefix(1).uppercased() + word.dropFirst()
-        case .locked: word.uppercased()
+    private func updateShift(after insertion: String = "") {
+        if shift != .locked { shift = shouldCapitalize(fallback: insertion) ? .once : .off }
+    }
+
+    private var uppercaseWords: Bool {
+        shift == .locked || (capitalize && capitalization == .allCharacters && shift == .once)
+    }
+
+    private func cased(_ word: String, afterSpace: Bool = false) -> String {
+        if uppercaseWords { return word.uppercased() }
+        if shift == .once || (afterSpace && shouldCapitalize(afterSpace: true)) {
+            return word.prefix(1).uppercased() + word.dropFirst()
         }
+        return word
     }
 
     private func updateSpelling() {
@@ -104,23 +127,28 @@ import Foundation
                 replacement: suggestions.replacement.flatMap { $0.allSatisfy(\.isASCII) ? $0 : nil },
                 options: suggestions.options.filter { $0.allSatisfy(\.isASCII) })
         }
-        remember()
     }
 
     func type(_ character: String) {
         synchronize()
         let letter = character.first?.isLetter == true
-        let beginsWord = !addressEntry && letter && recent?.alternatives.isEmpty == false
-        let value = letter ? cased(character) : character
-        document.insert((beginsWord ? " " : "") + value)
+        let beginsWord = !addressEntry && letter && followsSwipe
+        // A suffix typed after moving the cursor or resuming editing is not a new word.
+        let insideWord = expectedBefore?.last.map { $0.isLetter || $0.isNumber || "'’_".contains($0) } == true
+        let canCompose = !typed.isEmpty || beginsWord || !insideWord
+        let value = letter ? cased(character, afterSpace: beginsWord) : character
+        let accepted = insert((beginsWord ? " " : "") + value)
         recent = nil
+        followsSwipe = false
         lastSpace = 0
-        if !addressEntry && (letter || (character == "'" && !typed.isEmpty)) {
+        if accepted && canCompose && !addressEntry && (letter || (character == "'" && !typed.isEmpty)) {
+            // Anchor the word to visible text, including any separator inserted after a swipe.
+            if typed.isEmpty, let before = expectedBefore { editPrefix = String(before.dropLast(value.count)) }
             typed += value
         } else {
             typed = ""
         }
-        if shift != .locked { shift = character == "\n" && capitalize ? .once : .off }
+        updateShift(after: value)
         updateSpelling()
     }
 
@@ -129,22 +157,25 @@ import Foundation
         if asciiOnly { candidates.removeAll { !$0.allSatisfy(\.isASCII) } }
         guard !candidates.isEmpty else { return }
         synchronize()
-        let alternatives = distinct(candidates.map(cased) + candidates)
-        let before = document.before?.last
+        let before = expectedBefore?.last
         let needsSpace =
-            recent?.alternatives.isEmpty == false
+            followsSwipe
             || before.map {
                 $0.isLetter || $0.isNumber || ".,!?:;)]}".contains($0)
             } == true
         let separator = !addressEntry && !document.hasSelection && needsSpace ? " " : ""
+        let alternatives = distinct(candidates.map { cased($0, afterSpace: !separator.isEmpty) } + candidates)
         let insertion = separator + alternatives[0]
-        document.insert(insertion)
+        editPrefix = expectedBefore ?? ""
+        let accepted = insert(insertion)
         typed = ""
         spelling = nil
         lastSpace = 0
-        recent = Commit(inserted: insertion, undo: "", alternatives: alternatives, separator: separator)
-        if shift != .locked { shift = .off }
-        remember()
+        recent =
+            accepted ? Commit(inserted: insertion, undo: "", alternatives: alternatives, separator: separator) : nil
+        // A host can hide context. Keep spacing independent of permission to replace a range.
+        followsSwipe = accepted || expectedBefore == nil
+        updateShift(after: insertion)
     }
 
     /// Explicit candidate selection can replace only our own unsuperseded insertion.
@@ -155,7 +186,7 @@ import Foundation
             guard replace(recent.inserted, with: text) else { return }
             self.recent = Commit(
                 inserted: text, undo: "", alternatives: recent.alternatives, separator: recent.separator)
-            remember()
+            updateShift()
         } else {
             guard replace(typed, with: word + " ") else { return }
             reset()
@@ -168,46 +199,103 @@ import Foundation
             return
         }
         synchronize()
-        if time - lastSpace < 0.32, lastSpace > 0, let before = document.before, before.hasSuffix(" "),
-            before.dropLast().last?.isLetter == true, document.allowsCorrection, replace(" ", with: ". ")
+        var accepted = true
+        let original = expectedBefore
+        let tail = expectedAfter
+        let selection = document.hasSelection
+        if time - lastSpace < 0.32, lastSpace > 0, let before = expectedBefore, before.hasSuffix(" "),
+            before.dropLast().last?.isLetter == true, document.allowsCorrection,
+            replace(" ", with: ". ", prefix: String(before.dropLast()))
         {
+            editPrefix = String(before.dropLast())
             recent = Commit(inserted: ". ", undo: " ", alternatives: [], separator: "")
         } else if autoCorrect, document.allowsCorrection, let fixed = spelling?.replacement,
             replace(typed, with: fixed + " ")
         {
             recent = Commit(inserted: fixed + " ", undo: typed, alternatives: [], separator: "")
-        } else {
-            document.insert(" ")
+        } else if original == expectedBefore && tail == expectedAfter && selection == document.hasSelection {
+            accepted = insert(" ")
             recent = nil
+        } else {
+            reset()
+            return
         }
         typed = ""
         spelling = nil
-        lastSpace = time
-        if shift != .locked { shift = shouldCapitalize ? .once : .off }
-        remember()
+        followsSwipe = false
+        lastSpace = accepted ? time : 0
+        updateShift(after: " ")
     }
 
     func backspace() {
         synchronize()
-        if let recent, replace(recent.inserted, with: recent.undo) {
+        if let recent {
+            replace(recent.inserted, with: recent.undo)
             reset()
             return
         }
+        let previous = expectedBefore
         document.deleteOne()
+        remember()
         recent = nil
+        followsSwipe = false
         lastSpace = 0
-        if !typed.isEmpty { typed.removeLast() }
-        if shift != .locked { shift = shouldCapitalize ? .once : .off }
+        if !typed.isEmpty && previous != expectedBefore { typed.removeLast() }
+        updateShift()
         updateSpelling()
     }
 
-    private func replace(_ suffix: String, with text: String) -> Bool {
-        guard !document.hasSelection, suffix.isEmpty || document.before?.hasSuffix(suffix) == true else {
+    /// Only claim an insertion we can observe. A host may enforce a length limit or reject edits.
+    private func insert(_ text: String) -> Bool {
+        let before = expectedBefore ?? ""
+        let tail = expectedAfter
+        document.insert(text)
+        remember()
+        guard let current = expectedBefore, current != before, current.hasSuffix(text), expectedAfter == tail else {
+            return false
+        }
+        let prefix = current.dropLast(text.count)
+        // A clipped context can shrink when an entire emoji drops off the leading edge.
+        // Require overlap and exclude a partial append that happens to end with the requested text.
+        return prefix == before || (!prefix.isEmpty && before.hasSuffix(prefix) && !current.hasPrefix(before))
+    }
+
+    @discardableResult
+    private func replace(_ suffix: String, with text: String, prefix: String? = nil) -> Bool {
+        guard !document.hasSelection, suffix.isEmpty || expectedBefore?.hasSuffix(suffix) == true else {
             reset()
             return false
         }
+        if text.hasPrefix(suffix) {
+            return text == suffix || insert(String(text.dropFirst(suffix.count)))
+        }
+        let original = expectedBefore ?? ""
+        let tail = expectedAfter
+        let prefix = prefix ?? editPrefix
         for _ in suffix { document.deleteOne() }
-        if !text.isEmpty { document.insert(text) }
-        return true
+        remember()
+        let current = expectedBefore ?? ""
+        guard expectedAfter == tail, !document.hasSelection, current != original else {
+            reset()
+            return false
+        }
+        // Deleting a word may reveal more leading context than its first tap did.
+        guard current == prefix || (!prefix.isEmpty && current.hasSuffix(prefix)) else {
+            // Restore only a verifiable partial deletion. Other changes belong to the host.
+            if current.hasPrefix(prefix), original.hasPrefix(current), current.count < original.count {
+                _ = insert(String(original.dropFirst(current.count)))
+            }
+            reset()
+            return false
+        }
+        if text.isEmpty { return true }
+        let base = expectedBefore
+        if insert(text) { return true }
+        // Restore the literal if the host rejected the replacement and left the cursor in place.
+        if expectedBefore == base && expectedAfter == tail && !document.hasSelection {
+            _ = insert(suffix)
+        }
+        reset()
+        return false
     }
 }
