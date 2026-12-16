@@ -312,17 +312,33 @@ final class KeyboardUITests: XCTestCase {
                 capture("Extension" + name)
             }
             XCTAssertTrue(key("Emoji").exists)
-            // A swapped pair plus a neighboring tap should be one reversible edit.
+            func typeTypo() {
+                for letter in "kyeboarf" { key(String(letter)).tap() }
+            }
             key("space").tap()
             let field = app.textViews.firstMatch
-            let prefix = try XCTUnwrap(field.value as? String)
-            for letter in "kyeboarf" { key(String(letter)).tap() }
-            XCTAssertEqual(field.value as? String, prefix + "kyeboarf")
+            let initial = try XCTUnwrap(field.value as? String)
+            typeTypo()
+            XCTAssertEqual(field.value as? String, initial + "kyeboarf")
             XCTAssertTrue(app.descendants(matching: .any)["candidate.keyboard"].firstMatch.waitForExistence(timeout: 3))
             capture("TypoSuggestion")
             key("space").tap()
-            XCTAssertEqual(field.value as? String, prefix + "keyboard ")
+            XCTAssertEqual(field.value as? String, initial + "keyboard ")
             capture("TypoRepair")
+
+            // Type ahead, erase the entire correction and insist on the original spelling.
+            key("x").tap()
+            for _ in "keyboard x" { key("Delete").tap() }
+            XCTAssertEqual(field.value as? String, initial)
+            typeTypo()
+            key("space").tap()
+            let prefix = initial + "kyeboarf "
+            XCTAssertEqual(field.value as? String, prefix)
+
+            // The same typo one word later still corrects and supports immediate undo.
+            typeTypo()
+            key("space").tap()
+            XCTAssertEqual(field.value as? String, prefix + "keyboard ")
             key("Delete").tap()
             XCTAssertEqual(field.value as? String, prefix + "kyeboarf")
             key("space").tap()
@@ -330,9 +346,6 @@ final class KeyboardUITests: XCTestCase {
 
             // This same spelling was corrected above. Explicitly save it, then check that
             // the extension restores correction after the app publishes a reset request.
-            func typeTypo() {
-                for letter in "kyeboarf" { key(String(letter)).tap() }
-            }
             typeTypo()
             let literal = app.descendants(matching: .any)["candidate.kyeboarf"].firstMatch
             XCTAssertTrue(literal.waitForExistence(timeout: 3))

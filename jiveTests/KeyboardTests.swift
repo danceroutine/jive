@@ -117,10 +117,12 @@ final class KeyboardTests: XCTestCase {
         var text = ""
         var limit = 3
         var contextLimit: Int? = .max
+        var hidesEmptyContext = false
         var protectedLength = 0
         var truncates = false
         var before: String? {
             guard let contextLimit else { return nil }
+            if hidesEmptyContext && text.isEmpty { return nil }
             var visible = text[...]
             while visible.utf16.count > contextLimit { visible = visible.dropFirst() }
             return String(visible)
@@ -218,6 +220,49 @@ final class KeyboardTests: XCTestCase {
             session.backspace()
             XCTAssertEqual(doc.text, "here teh")
         }
+    }
+
+    func testRetypingTheFirstWordSurvivesAnEmptyDocumentWithNoVisibleContext() {
+        let doc = LimitedDocument()
+        doc.limit = 20
+        doc.hidesEmptyContext = true
+        let session = KeyboardSession(document: doc, engine: TypingEngine(words: ["wouldn't"]))
+        for letter in "wuoldnt" { session.type(String(letter)) }
+        session.space(at: 1)
+        session.type("x")
+        XCTAssertEqual(doc.text, "Wouldn't x")
+        for _ in "Wouldn't x" { session.backspace() }
+        XCTAssertNil(doc.before)
+        for letter in "wuoldnt" { session.type(String(letter)) }
+        session.space(at: 2)
+        XCTAssertEqual(doc.text, "Wuoldnt ")
+    }
+
+    func testRetypeFindsTheRightCorrectionWhenTheHostRepeatsTheSameClippedContext() {
+        let doc = LimitedDocument()
+        doc.text = "Repeat the say "
+        doc.limit = 60
+        doc.contextLimit = 8
+        let session = KeyboardSession(document: doc, engine: Self.engine)
+        func typeTypo() {
+            for letter in "teh" { session.type(String(letter)) }
+        }
+
+        // The host reports "the say " at both positions.
+        typeTypo()
+        session.space(at: 1)
+        for letter in "say" { session.type(String(letter)) }
+        session.space(at: 2)
+        typeTypo()
+        session.space(at: 3)
+        XCTAssertEqual(doc.text, "Repeat the say the say the ")
+        session.backspace()  // Undo only the second correction.
+        XCTAssertEqual(doc.text, "Repeat the say the say teh")
+        for _ in "the say teh" { session.backspace() }
+        XCTAssertEqual(doc.text, "Repeat the say ")
+        typeTypo()
+        session.space(at: 4)
+        XCTAssertEqual(doc.text, "Repeat the say teh ")
     }
 
     func testCorrectionAfterASwipePreservesTheImplicitSpaceInClippedContext() throws {

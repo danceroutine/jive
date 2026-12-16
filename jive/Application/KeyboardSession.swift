@@ -1,6 +1,6 @@
 import Foundation
 
-/// Owns only the active composition. A host edit or selection invalidates every replaceable range.
+/// Owns the current typing session. A host edit or selection invalidates its editing history.
 @MainActor final class KeyboardSession {
     enum Shift { case off, once, locked }
     enum Capitalization { case none, words, sentences, allCharacters }
@@ -10,6 +10,32 @@ import Foundation
         let undo: String
         let alternatives: [String]
         let separator: String
+    }
+
+    /// Track positions relative to our own edits. The host can clip the visible
+    /// prefix, so neither its length nor its contents identify a word's position.
+    private struct CorrectionHistory {
+        private static let capacity = 16
+        private var cursor = 0
+        private var words: [(start: Int, original: String)] = []
+
+        mutating func advance(by count: Int) {
+            cursor += count
+            // Backspacing to a word's start preserves the choice. Crossing it discards the choice.
+            while let last = words.last, last.start > cursor { words.removeLast() }
+        }
+
+        mutating func record(_ correction: Commit) {
+            let start = cursor - correction.inserted.count
+            if words.last?.start == start { words.removeLast() }
+            if words.count == Self.capacity { words.removeFirst() }
+            words.append((start, correction.undo))
+        }
+
+        func isRetype(_ word: String) -> Bool {
+            guard let last = words.last else { return false }
+            return last.original == word && last.start == cursor - word.count
+        }
     }
 
     let document: KeyboardDocument
@@ -25,6 +51,7 @@ import Foundation
     var shift = Shift.off
     private(set) var typed = ""
     private var recent: Commit?
+    private var corrections = CorrectionHistory()
     private var followsSwipe = false
     private var editPrefix = ""
     private var expectedBefore: String?
@@ -77,6 +104,11 @@ import Foundation
     }
 
     func reset() {
+        corrections = CorrectionHistory()
+        finishComposition()
+    }
+
+    private func finishComposition() {
         typed = ""
         recent = nil
         followsSwipe = false
@@ -189,7 +221,7 @@ import Foundation
             updateShift()
         } else {
             guard replace(typed, with: word + " ") else { return }
-            reset()
+            finishComposition()
         }
     }
 
@@ -210,9 +242,11 @@ import Foundation
             editPrefix = String(before.dropLast())
             recent = Commit(inserted: ". ", undo: " ", alternatives: [], separator: "")
         } else if autoCorrect, document.allowsCorrection, let fixed = spelling?.replacement,
-            replace(typed, with: fixed + " ")
+            !corrections.isRetype(typed), replace(typed, with: fixed + " ")
         {
-            recent = Commit(inserted: fixed + " ", undo: typed, alternatives: [], separator: "")
+            let correction = Commit(inserted: fixed + " ", undo: typed, alternatives: [], separator: "")
+            corrections.record(correction)
+            recent = correction
         } else if original == expectedBefore && tail == expectedAfter && selection == document.hasSelection {
             accepted = insert(" ")
             recent = nil
@@ -231,12 +265,22 @@ import Foundation
         synchronize()
         if let recent {
             replace(recent.inserted, with: recent.undo)
-            reset()
+            finishComposition()
             return
         }
         let previous = expectedBefore
+        let tail = expectedAfter
         document.deleteOne()
         remember()
+        // Some hosts return nil once the final character before the cursor is gone.
+        let current = expectedBefore ?? ""
+        if let previous, !previous.isEmpty, current != previous,
+            current.hasSuffix(previous.dropLast()), tail == expectedAfter, !document.hasSelection
+        {
+            corrections.advance(by: -1)
+        } else {
+            corrections = CorrectionHistory()
+        }
         recent = nil
         followsSwipe = false
         lastSpace = 0
@@ -252,12 +296,18 @@ import Foundation
         document.insert(text)
         remember()
         guard let current = expectedBefore, current != before, current.hasSuffix(text), expectedAfter == tail else {
+            corrections = CorrectionHistory()
             return false
         }
         let prefix = current.dropLast(text.count)
         // A clipped context can shrink when an entire emoji drops off the leading edge.
         // Require overlap and exclude a partial append that happens to end with the requested text.
-        return prefix == before || (!prefix.isEmpty && before.hasSuffix(prefix) && !current.hasPrefix(before))
+        guard prefix == before || (!prefix.isEmpty && before.hasSuffix(prefix) && !current.hasPrefix(before)) else {
+            corrections = CorrectionHistory()
+            return false
+        }
+        corrections.advance(by: text.count)
+        return true
     }
 
     @discardableResult
@@ -288,6 +338,7 @@ import Foundation
             reset()
             return false
         }
+        corrections.advance(by: -suffix.count)
         if text.isEmpty { return true }
         let base = expectedBefore
         if insert(text) { return true }

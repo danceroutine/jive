@@ -106,6 +106,59 @@ final class SpellingTests: XCTestCase {
         XCTAssertEqual(doc.text, "First word. Kyeboarf ")
     }
 
+    func testRetypingTheOriginalAtTheSamePositionKeepsOnlyThatOccurrence() throws {
+        let doc = TestDocument()
+        doc.text = "Say "
+        let engine = try TypingEngine(words: EnglishVocabulary.bundled().words)
+        let session = KeyboardSession(document: doc, engine: engine)
+        func typeTypo() {
+            for letter in "kyeboarf" { session.type(String(letter)) }
+        }
+
+        typeTypo()
+        session.space(at: 1)
+        for letter in "more" { session.type(String(letter)) }
+        XCTAssertEqual(doc.text, "Say keyboard more")
+        for _ in "keyboard more" { session.backspace() }
+        XCTAssertEqual(doc.text, "Say ")
+
+        typeTypo()
+        XCTAssertTrue(session.options.contains("keyboard"))
+        session.space(at: 2)
+        XCTAssertEqual(doc.text, "Say kyeboarf ")
+        typeTypo()
+        session.space(at: 3)
+        XCTAssertEqual(doc.text, "Say kyeboarf keyboard ")
+    }
+
+    func testRetypeRequiresTheSameSpellingAndAnUninterruptedEditingSession() {
+        enum Change: CaseIterable { case spelling, field, hostEdit, deletedPastWord }
+        for change in Change.allCases {
+            let doc = TestDocument()
+            doc.text = "Say "
+            let session = KeyboardSession(document: doc, engine: TypingEngine(words: ["keyboard", "the"]))
+            for letter in "kyeboarf" { session.type(String(letter)) }
+            session.space(at: 1)
+            session.type("x")
+            XCTAssertEqual(doc.text, "Say keyboard x")
+            for _ in "keyboard x" { session.backspace() }
+            XCTAssertEqual(doc.text, "Say ")
+
+            switch change {
+            case .spelling: break
+            case .field: session.reset()
+            case .hostEdit: doc.after = "elsewhere"
+            case .deletedPastWord:
+                session.backspace()
+                session.space(at: 2)
+            }
+            let different = change == .spelling
+            for letter in different ? "teh" : "kyeboarf" { session.type(String(letter)) }
+            session.space(at: 3)
+            XCTAssertEqual(doc.text, different ? "Say the " : "Say keyboard ", "\(change)")
+        }
+    }
+
     func testBundledWordsIncludeMultiErrorCorrectionsAndRespectTheLiteralChoice() throws {
         let spelling = Spelling(words: try EnglishVocabulary.bundled().words)
         for (typo, expected) in [
