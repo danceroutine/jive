@@ -59,6 +59,36 @@ enum SwipeRegression {
         return stroke
     }
 
+    /// Both words must land on the first swipe, without selecting an alternative or saving a spelling.
+    static func duckingAndFuckingFailures(engine: TypingEngine) -> [String] {
+        var failures: [String] = []
+        for word in ["ducking", "fucking"] {
+            guard let trace = gesture(word).trace else {
+                failures.append("Missing swipe for \(word)")
+                continue
+            }
+            for offset in [QWERTY.Point.zero, QWERTY.Point(0.14, 0.09), QWERTY.Point(-0.14, 0.09)] {
+                for assisted in [false, true] {
+                    let doc = TestDocument()
+                    doc.text = "I meant "
+                    let expected = doc.text + word
+                    let session = KeyboardSession(document: doc, engine: engine)
+                    session.swipeAssistance = assisted
+                    session.swipe(trace.map { $0 + offset })
+                    let scenario = "\(word), offset \(offset), assistance \(assisted)"
+                    if session.options.first != word || doc.text != expected {
+                        failures.append("\(scenario) produced '\(doc.text)' with choices \(session.options.prefix(3))")
+                    }
+                    session.space(at: 1)
+                    if doc.text != expected + " " {
+                        failures.append("\(scenario) produced '\(doc.text)' after Space")
+                    }
+                }
+            }
+        }
+        return failures
+    }
+
     struct Report {
         var counts: [String: Int] = [:]
         var failures: [String] = []

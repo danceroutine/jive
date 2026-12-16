@@ -9,6 +9,12 @@ final class KeyboardTests: XCTestCase {
         "too",
     ])
 
+    func testDuckingAndFuckingEachWinTheirOwnSwipeAndSurviveSpace() throws {
+        let engine = try TypingEngine(words: EnglishVocabulary.bundled().words, model: EnglishSwipeModel.load())
+        let failures = SwipeRegression.duckingAndFuckingFailures(engine: engine)
+        XCTAssertTrue(failures.isEmpty, failures.joined(separator: "\n"))
+    }
+
     func testAdjacentSwipesDoNotRewriteAlreadyEnteredWords() throws {
         let doc = TestDocument()
         doc.text = "left wing"
