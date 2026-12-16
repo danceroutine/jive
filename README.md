@@ -16,13 +16,17 @@ Inspired by Kyle Hill’s video essay [*Why Autocorrect Sucks Now*](https://www.
 
 ## Swipe Assistance
 
-Powered by FUTO Swipe. Jive runs the [encoder and English QWERTY decoder](https://huggingface.co/futo-org/futo-swipe) on the device. The models help rank imprecise swipes using only the current gesture and keyboard layout. Jive keeps its own English dictionary, including saved words, and preserves all of the original geometric alternatives. Precise gestures use the geometric matcher directly. Turn off **Swipe Assistance** to use that matcher for every gesture. It also works when a model fails to load or run.
+Powered by FUTO Swipe. Jive runs the [encoder and English QWERTY decoder](https://huggingface.co/futo-org/futo-swipe) on the device. The models help rank imprecise swipes using only the current gesture and keyboard layout. Jive keeps its own English dictionary, including saved words, and preserves all of the original geometric alternatives.
+
+Jive has an [explicit development guarantee](docs/SwipeRegression.md#what-a-pass-means) that every single English phrase listed as blocked on [swipeblocked.com](https://swipeblocked.com/list?lang=en) is swipeable.
 
 The app and extension both include the [FUTO Model Weights License](jive/Resources/FUTO-Model-License.txt) and [runtime notices](jive/Resources/Runtime-Notices.txt).
 
 ## Typo repair
 
-For tapped English words, [Spelling](jive/Domain/Spelling.swift) uses weighted Wagner–Fischer edit distance with adjacent transpositions. A substitution costs less when the two keys are closer together on the current QWERTY layout. The search can combine several edits, such as the swapped letters and neighboring tap in `kyeboarf` → `keyboard`. A prefix tree lets matching words reuse the same calculations. Word frequency nudges the ranking.
+For tapped English words, [Spelling](jive/Domain/Spelling.swift) uses weighted Wagner–Fischer edit distance with adjacent transpositions.
+
+If you type `kyeboarf`, Jive can still suggest `keyboard`. It checks for letters typed out of order, like `ye` instead of `ey`, and taps that land one key over, like `f` instead of `d`. When several words fit, Jive gives more common ones a slight edge.
 
 Tap a suggestion to accept it or tap the quoted spelling to keep what you typed. With Auto-Correction enabled, Space accepts a clear match. A single Delete restores your spelling, and pressing Space again keeps it. Existing dictionary words, saved words, mixed case and repeated letters stay literal. Email and URL fields skip typo repair.
 
