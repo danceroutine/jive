@@ -101,6 +101,9 @@ final class KeyboardUITests: XCTestCase {
         for name in ["Swipe Assistance", "Auto-Correction", "Auto-Capitalization", "Haptics"] {
             XCTAssertTrue(app.switches[name].firstMatch.exists)
         }
+        let support = app.descendants(matching: .any)["Buy us a dumpling"].firstMatch
+        if !support.isHittable { app.swipeUp() }
+        XCTAssertTrue(support.wait(for: \.isHittable, toEqual: true, timeout: 3))
         capture("KeyboardSettings")
         app.buttons["Forget Saved Words"].tap()
         XCTAssertTrue(app.buttons["Forget All"].waitForExistence(timeout: 3))

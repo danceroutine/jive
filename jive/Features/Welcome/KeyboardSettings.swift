@@ -52,6 +52,33 @@ struct KeyboardSettings: View {
                     }
                 }
                 .listRowBackground(Color(uiColor: JivePalette.raised))
+
+                Section {
+                    Link(destination: URL(string: "https://dumplingtechnologies.com/support")!) {
+                        HStack(spacing: 12) {
+                            Image(.dumpling)
+                                .resizable()
+                                .scaledToFit()
+                                .frame(width: 28, height: 26)
+                                .accessibilityHidden(true)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Buy us a dumpling").fontWeight(.semibold)
+                                Text("Optional tip via Buy Me a Coffee")
+                                    .font(.footnote)
+                                    .foregroundStyle(Color(uiColor: JivePalette.secondary))
+                            }
+                            .multilineTextAlignment(.leading)
+                            Spacer(minLength: 0)
+                            Image(systemName: "arrow.up.right")
+                                .font(.subheadline.weight(.semibold))
+                                .accessibilityHidden(true)
+                        }
+                        .foregroundStyle(Color(uiColor: JivePalette.accent))
+                    }
+                    .accessibilityLabel("Buy us a dumpling")
+                    .accessibilityHint("Opens Buy Me a Coffee in your browser for an optional one-time tip.")
+                }
+                .listRowBackground(Color(uiColor: JivePalette.raised))
             }
             .foregroundStyle(Color(uiColor: JivePalette.text))
             .scrollContentBackground(.hidden)
