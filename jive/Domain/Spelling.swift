@@ -34,18 +34,58 @@ struct Spelling: Sendable {
         return keys
     }
 
-    private var nodes = [Node(key: 0)]
-    private var words: [String]
-    private let dictionaryCount: Int
+    // Each session overlays a small personal trie on the shared dictionary. Writing a
+    // saved spelling must never copy the complete node or word array into the extension.
+    private struct Trie: Sendable {
+        var nodes = [Node(key: 0)]
+        var words: [String]
+        var overrides: [Int32: String] = [:]
+        let isPersonal: Bool
+
+        private func child(of parent: Int, key: UInt8) -> Int {
+            var child = Int(nodes[parent].child)
+            while child != 0 && nodes[child].key != key { child = Int(nodes[child].sibling) }
+            return child
+        }
+
+        func index(for keys: [UInt8]) -> Int32? {
+            var parent = 0
+            for key in keys {
+                parent = child(of: parent, key: key)
+                if parent == 0 { return nil }
+            }
+            let index = nodes[parent].word
+            return index >= 0 ? index : nil
+        }
+
+        mutating func insert(_ keys: [UInt8], at index: Int) {
+            var parent = 0
+            for key in keys {
+                var next = child(of: parent, key: key)
+                if next == 0 {
+                    next = nodes.count
+                    nodes.append(Node(sibling: nodes[parent].child, key: key))
+                    nodes[parent].child = Int32(next)
+                }
+                nodes[next].longest = max(nodes[next].longest, UInt8(keys.count))
+                parent = next
+            }
+            if nodes[parent].word < 0 || isPersonal { nodes[parent].word = Int32(index) }
+        }
+    }
+
+    private var dictionary: Trie
+    private var personal = Trie(words: [], isPersonal: true)
     private var prefixes: [String: [String]] = [:]
 
     init(words: [String]) {
-        self.words = words
-        dictionaryCount = words.count
-        nodes.reserveCapacity(words.count * 3)
+        dictionary = Trie(words: words, isPersonal: false)
+        dictionary.nodes.reserveCapacity(words.count * 3)
         for (rank, word) in words.enumerated() {
             let key = word.lowercased()
-            insert(key, at: rank)
+            if let keys = Self.keys(key), (1...Self.maxWordLength).contains(keys.count) {
+                dictionary.insert(keys, at: rank)
+            }
             if rank < 12000 && key.count > 1 {
                 for length in 1..<min(5, key.count) {
                     let prefix = String(key.prefix(length))
@@ -57,26 +97,15 @@ struct Spelling: Sendable {
         }
     }
 
-    private mutating func insert(_ word: String, at index: Int) {
-        guard let keys = Self.keys(word), (1...Self.maxWordLength).contains(keys.count) else { return }
-        var parent = 0
-        for key in keys {
-            var child = Int(nodes[parent].child)
-            while child != 0 && nodes[child].key != key { child = Int(nodes[child].sibling) }
-            if child == 0 {
-                child = nodes.count
-                nodes.append(Node(sibling: nodes[parent].child, key: key))
-                nodes[parent].child = Int32(child)
-            }
-            nodes[child].longest = max(nodes[child].longest, UInt8(keys.count))
-            parent = child
-        }
-        if nodes[parent].word < 0 || index >= dictionaryCount { nodes[parent].word = Int32(index) }
-    }
-
     mutating func learn(_ word: String) {
-        words.append(word)
-        insert(word.lowercased(), at: words.count - 1)
+        guard let keys = Self.keys(word.lowercased()), (1...Self.maxWordLength).contains(keys.count) else { return }
+        // A saved case variant must not compete with its original as the runner-up.
+        if let index = dictionary.index(for: keys) {
+            dictionary.overrides[index] = word
+            return
+        }
+        personal.insert(keys, at: personal.words.count)
+        personal.words.append(word)
     }
 
     func suggestions(for typed: String, rowScale: Float = 1) -> Suggestions {
@@ -93,8 +122,11 @@ struct Spelling: Sendable {
         }
 
         var search = Search(input: input, rowScale: rowScale)
-        search.visit(self, parent: 0, depth: 1, previousMinimum: 0)
-        let corrections = search.matches.map { caseMatch(words[$0.index]) }
+        search.visit(dictionary, parent: 0, depth: 1, previousMinimum: 0)
+        if !personal.words.isEmpty {
+            search.visit(personal, parent: 0, depth: 1, previousMinimum: 0)
+        }
+        let corrections = search.matches.map { caseMatch($0.word) }
         if (search.exactRank ?? Int.max) > 10000 {
             options = corrections + options
         } else {
@@ -105,7 +137,7 @@ struct Spelling: Sendable {
     }
 
     private struct Match {
-        let index: Int
+        let word: String
         let rank: Int
         let cost: Float
         let score: Float
@@ -170,8 +202,10 @@ struct Spelling: Sendable {
             return best.cost <= replacementLimit && gap > (best.cost > 1 ? 0.22 : 0.12)
         }
 
-        private mutating func offer(index: Int, cost: Float, in dictionary: Spelling) {
-            let rank = index < dictionary.dictionaryCount ? index : 0
+        private mutating func offer(index: Int32, cost: Float, in dictionary: Trie) {
+            let saved = dictionary.overrides[index]
+            let word = saved ?? dictionary.words[Int(index)]
+            let rank = dictionary.isPersonal || saved != nil ? 0 : Int(index)
             if cost == 0 {
                 exactRank = rank
                 return
@@ -179,14 +213,14 @@ struct Spelling: Sendable {
             let score = cost + 0.025 * log1pf(Float(rank))
             let position =
                 matches.firstIndex {
-                    score == $0.score ? dictionary.words[index] < dictionary.words[$0.index] : score < $0.score
+                    score == $0.score ? word < $0.word : score < $0.score
                 } ?? matches.count
             guard position < 3 else { return }
-            matches.insert(Match(index: index, rank: rank, cost: cost, score: score), at: position)
+            matches.insert(Match(word: word, rank: rank, cost: cost, score: score), at: position)
             if matches.count > 3 { matches.removeLast() }
         }
 
-        mutating func visit(_ dictionary: Spelling, parent: Int, depth: Int, previousMinimum: Float) {
+        mutating func visit(_ dictionary: Trie, parent: Int, depth: Int, previousMinimum: Float) {
             let previous = (depth - 1) * width
             let row = depth * width
             var child = Int(dictionary.nodes[parent].child)
@@ -216,7 +250,7 @@ struct Spelling: Sendable {
 
                 let cost = matrix[row + input.count]
                 if node.word >= 0 && cost <= cutoff {
-                    offer(index: Int(node.word), cost: cost, in: dictionary)
+                    offer(index: node.word, cost: cost, in: dictionary)
                 }
                 // A swap can skip this row. Account for that path before pruning the subtree.
                 if node.child != 0 && min(minimum, previousMinimum + Self.swap) <= cutoff {

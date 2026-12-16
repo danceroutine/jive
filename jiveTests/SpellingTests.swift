@@ -13,12 +13,11 @@ final class SpellingTests: XCTestCase {
     }
 
     func testKeyboardSpacingChangesTheRankingOfHorizontalAndVerticalMisses() {
-        let keyboard = KeyboardView(document: TestDocument())
-        keyboard.session.engine = TypingEngine(words: ["dad", "cad"])
         for (size, expected) in [(CGSize(width: 402, height: 268), "cad"), (CGSize(width: 800, height: 204), "dad")] {
+            let keyboard = KeyboardView(document: TestDocument())
+            keyboard.session.engine = TypingEngine(words: ["dad", "cad"])
             keyboard.frame.size = size
             keyboard.layoutIfNeeded()
-            keyboard.session.reset()
             keyboard.session.shift = .off
             for letter in "xad" { keyboard.activate(.character(String(letter))) }
             XCTAssertEqual(keyboard.session.options.prefix(2), ["xad", expected])
@@ -66,6 +65,30 @@ final class SpellingTests: XCTestCase {
         XCTAssertNil(spelling.suggestions(for: "Kyeboarf").replacement)
         spelling.learn("dumpling")
         XCTAssertEqual(spelling.suggestions(for: "dumlping").replacement, "dumpling")
+    }
+
+    func testSavedSpellingsStayInTheirSessionAndSupersedeCaseVariants() {
+        let base = TypingEngine(words: ["keyboard"])
+        var session = base
+        session.learn("KeyBoard")
+        session.learn("dumpling")
+        session.learn("Dumpling")
+
+        let corrected = session.spelling.suggestions(for: "kyeboarf")
+        XCTAssertEqual(corrected.options, ["KeyBoard"])
+        XCTAssertEqual(corrected.replacement, "KeyBoard")
+        XCTAssertEqual(session.spelling.suggestions(for: "dumlping").replacement, "Dumpling")
+        XCTAssertEqual(base.spelling.suggestions(for: "kyeboarf").replacement, "keyboard")
+        XCTAssertTrue(base.spelling.suggestions(for: "dumlping").options.isEmpty)
+    }
+
+    func testPersonalAndBundledSpellingsShareOneConfidenceGap() {
+        var spelling = Spelling(words: ["gog"])
+        XCTAssertEqual(spelling.suggestions(for: "gof").replacement, "gog")
+        spelling.learn("god")
+        let ambiguous = spelling.suggestions(for: "gof")
+        XCTAssertEqual(ambiguous.options, ["god", "gog"])
+        XCTAssertNil(ambiguous.replacement)
     }
 
     func testCorrectionOnlyChangesTheActiveWordAndUndoKeepsTheLiteralOnTheNextSpace() {

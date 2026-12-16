@@ -41,6 +41,36 @@ final class SwipeModelTests: XCTestCase {
         XCTAssertEqual(model.cost(of: "too"), model.cost(of: "T’óo"))
     }
 
+    func testLearnedTemplatesParticipateInBothGeometricAndAssistedMatching() {
+        let base = SwipeDecoder(words: ["to"], model: Stub(scores: frames([19, 14, 26, 14])))
+        var session = base
+        session.add("too")
+        let precise = [QWERTY.centers[4], QWERTY.centers[8]]
+        XCTAssertEqual(base.candidates(for: precise), ["to"])
+        XCTAssertEqual(session.candidates(for: precise), ["to", "too"])
+
+        // Both endpoints miss the dictionary buckets. Only the model can recover a known spelling.
+        let offset: [QWERTY.Point] = [[2.5, 0.5], [6.5, 0.5]]
+        XCTAssertTrue(session.candidates(for: offset, assisted: false).isEmpty)
+        XCTAssertTrue(base.candidates(for: offset).isEmpty)
+        XCTAssertEqual(session.candidates(for: offset), ["too"])
+    }
+
+    func testManySavedVariantsCannotDisplaceABundledSpellingOnAPreciseStroke() {
+        let bundled = ["we'd", "weed", "wed"]
+        var decoder = SwipeDecoder(words: bundled)
+        var expected = Set(bundled)
+        for w in 1...10 {
+            for e in 3...12 {
+                let word = String(repeating: "w", count: w) + String(repeating: "e", count: e) + "d"
+                decoder.add(word)
+                expected.insert(word)
+            }
+        }
+        let trace: [QWERTY.Point] = [[1.5, 0.5], [2.5, 0.5], [3, 1.5]]
+        XCTAssertEqual(Set(decoder.candidates(for: trace)), expected)
+    }
+
     func testAssistanceRespectsTheDictionaryAndPreservesAlternativesOnFailure() {
         let points: [QWERTY.Point] = [[4.62, 0.72], [6.42, 0.7], [8.58, 0.75]]
         let words = ["to", "too", "To", "two"]

@@ -72,18 +72,31 @@ struct SwipeDecoder: Sendable {
         let word: String
     }
 
-    private var groups = [[Template]](repeating: [], count: 26 * 26)
+    // Keep the shared template buckets immutable even when sessions learn many words.
+    private let groups: [[Template]]
+    private var personal = [[Template]](repeating: [], count: 26 * 26)
 
     private let model: (any SwipePredicting)?
 
     init(words: [String], model: (any SwipePredicting)? = nil) {
         self.model = model
+        var groups = [[Template]](repeating: [], count: 26 * 26)
         for (rank, word) in words.enumerated() {
-            add(word, rank: rank)
+            Self.add(word, rank: rank, to: &groups)
         }
+        self.groups = groups
     }
 
     mutating func add(_ word: String, rank: Int = 0) {
+        Self.add(word, rank: rank, to: &personal)
+    }
+
+    private func buckets(from start: Int, to end: Int) -> [[Template]] {
+        let group = 26 * start + end
+        return [groups[group], personal[group]]
+    }
+
+    private static func add(_ word: String, rank: Int, to groups: inout [[Template]]) {
         let keys = QWERTY.keys(for: word)
         guard let start = keys.first, let end = keys.last else { return }
         let path = Path(keys.map { QWERTY.centers[$0] })
@@ -106,24 +119,28 @@ struct SwipeDecoder: Sendable {
                 return (delta * delta).sum() < 1.6
             }
         }
-        var shortlist: [(Float, Template)] = []
         let ends = nearby(last)
-        for start in nearby(first) {
-            for end in ends {
-                for template in groups[start * 26 + end] {
-                    if abs(template.length - trace.length) > max(3, trace.length * 0.8) { continue }
-                    let shape = Path(template)
-                    let error = trace.error(from: shape)
-                    shortlist.append((error + logf(Float(template.rank + 1)) * 0.04, template))
-                }
+        let nearbyBuckets = nearby(first).flatMap { start in ends.flatMap { buckets(from: start, to: $0) } }
+        // Sort lightweight indices, copying only the templates we align.
+        var shortlist: [(score: Float, error: Float, bucket: Int, index: Int)] = []
+        for (bucket, templates) in nearbyBuckets.enumerated() {
+            for index in templates.indices {
+                let template = templates[index]
+                if abs(template.length - trace.length) > max(3, trace.length * 0.8) { continue }
+                let shape = Path(template)
+                let error = trace.error(from: shape)
+                let score = error + logf(Float(template.rank + 1)) * 0.04
+                shortlist.append((score, error, bucket, index))
             }
         }
-        shortlist.sort { $0.0 < $1.0 }
+        shortlist.sort { $0.score < $1.score }
         var scores: [(score: Float, rank: Int, word: String)] = []
-        for (_, template) in shortlist.prefix(80) {
+        // Repeated letters can give hundreds of saved spellings the same shape.
+        // Frequency must not push a precise match out of the alignment pass.
+        for (index, candidate) in shortlist.enumerated() where index < 80 || candidate.error <= 0.02 {
+            let template = nearbyBuckets[candidate.bucket][candidate.index]
             let shape = Path(template)
-            let raw = trace.error(from: shape)
-            let cost = raw * 0.16 + trace.alignmentCost(to: shape)
+            let cost = candidate.error * 0.16 + trace.alignmentCost(to: shape)
             let prior = logf(Float(template.rank + 1)) * min(0.043, cost * 0.13 + 0.0002)
             scores.append((cost + prior, template.rank, template.word))
         }
@@ -140,12 +157,11 @@ struct SwipeDecoder: Sendable {
         // The actual word (including capitalization) must still exist in Jive's vocabulary.
         let keys = QWERTY.keys(for: evidence.greedy)
         if let start = keys.first, let end = keys.last {
-            for template in groups[26 * start + end] where template.word.lowercased() == evidence.greedy {
-                if !scores.contains(where: { $0.word == template.word }) {
-                    let shape = Path(template)
-                    let cost = trace.error(from: shape) * 0.16 + trace.alignmentCost(to: shape)
-                    scores.append((cost + 0.043 * logf(Float(template.rank + 1)), template.rank, template.word))
-                }
+            for template in buckets(from: start, to: end).joined() where template.word.lowercased() == evidence.greedy {
+                guard !scores.contains(where: { $0.word == template.word }) else { continue }
+                let shape = Path(template)
+                let cost = trace.error(from: shape) * 0.16 + trace.alignmentCost(to: shape)
+                scores.append((cost + 0.043 * logf(Float(template.rank + 1)), template.rank, template.word))
             }
         }
         for index in scores.indices {
