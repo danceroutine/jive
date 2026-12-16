@@ -26,12 +26,20 @@ For tapped English words, [Spelling](jive/Domain/Spelling.swift) uses weighted W
 
 Tap a suggestion to accept it or tap the quoted spelling to keep what you typed. With Auto-Correction enabled, Space accepts a clear match. A single Delete restores your spelling, and pressing Space again keeps it. Existing dictionary words, saved words, mixed case and repeated letters stay literal. Email and URL fields skip typo repair.
 
-## Ownership and release
+## Ownership
 
-Dumpling Technologies builds Jive. The app identifier is `com.dumplingtechnologies.jive`. The embedded keyboard is `com.dumplingtechnologies.jive.keyboard`. The project follows the Moxfield directory layout. Domain owns geometry and spelling. Application owns composition and undo. Infrastructure loads resources and stores local preferences. Features owns UIKit and SwiftUI. The extension adapts the system text proxy.
+Copyright © 2026 Dumpling Technologies LLC. All rights reserved.
 
-The developer team is intentionally unset. After organization enrollment, place `DEVELOPMENT_TEAM = <team ID>` in the ignored `Configurations/Signing.local.xcconfig`. Use the Dumpling Technologies team and [register the App Group](https://developer.apple.com/documentation/xcode/configuring-app-groups) in [Jive.entitlements](Configurations/Jive.entitlements) for both identifiers. Confirm both provisioning profiles include the group, then test settings propagation and saved-word deletion on hardware with Full Access off. Check cold starts, memory pressure, rotation, rapid thumb input, accessibility, dictation, app switching and host restrictions. The simulator build cannot establish these device behaviors.
+Dumpling Technologies LLC owns the original source code, documentation, and artwork for the Jive app and keyboard extension, including the Jive app icon. Third-party software, model weights, and data remain the property of their respective owners and are subject to their respective licenses.
 
-The current keyboard layout uses iOS 26.5 as a temporary visual reference. Complete the planned design pass before submission. The system owns the globe and microphone where provided. The practice microphone switches to the system keyboard. Native Messages text effects, rich formatting commands and system inline predictions are outside this implementation.
+### Open-source and third-party acknowledgements
 
-The [dictionary](jive/Resources/English.lexicon) includes source credits and license terms. The [Swipeblocked notice](jive/Resources/Swipeblocked-LICENSE.txt), [Unicode notice](jive/Resources/Unicode-LICENSE.txt), and [gesture fixture license](jiveTests/Fixtures/FUTO-LICENSE.txt) accompany their respective data. Review data rights, the final design, privacy disclosures and App Store terms before distribution.
+| Component | Attribution and license |
+| --- | --- |
+| Inference runtime | [ExecuTorch](https://github.com/pytorch/executorch/tree/v1.6.0), XNNPACK, cpuinfo, pthreadpool, FP16, FXdiv, FlatBuffers, Eigen, and KleidiAI. [Copyright notices and licenses](jive/Resources/Runtime-Notices.txt) |
+| Swipe model weights | FUTO Holdings, Inc. · [FUTO Model Weights License 1.0](jive/Resources/FUTO-Model-License.txt) |
+| English vocabulary | [Jive’s dictionary](jive/Resources/English.lexicon) is adapted from Robyn Speer’s [wordfreq](https://github.com/rspeer/wordfreq#license) data and distributed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Sources include OpenSubtitles and the freely available SUBTLEX word lists by Marc Brysbaert and colleagues. |
+| Supplemental vocabulary and test cases | [Swipeblocked](https://swipeblocked.com/) © 2026 Derik Kauffman · [MIT License](jive/Resources/Swipeblocked-LICENSE.txt) |
+| Emoji sequences and names | [Unicode Emoji 17.0](https://www.unicode.org/Public/17.0.0/emoji/emoji-test.txt) © 1991–2026 Unicode, Inc. · [Unicode License v3](jive/Resources/Unicode-LICENSE.txt) |
+| Recorded gestures used in tests | [FUTO swipe dataset](https://huggingface.co/datasets/futo-org/swipe.futo.org) © 2025 FUTO · [MIT License](jiveTests/Fixtures/FUTO-LICENSE.txt) |
+| Data preparation tools | [wordfreq](https://github.com/rspeer/wordfreq/blob/master/LICENSE.txt) (Apache 2.0) and Leonard Richardson’s [Beautiful Soup](https://pypi.org/project/beautifulsoup4/) (MIT) |
