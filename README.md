@@ -1,16 +1,18 @@
-<img align="right" src="docs/Jive.png" width="128" height="128" alt="Jive app icon, a dancer forming a J on a green keyboard">
+<p align="center">
+  <img src="docs/Jive.png" width="128" height="128" alt="Jive app icon, a dancer forming a J on a green keyboard">
+</p>
 
-# Jive
+<h1 align="center">Jive</h1>
 
-> For when you *actually* meant fucking.
+<h3 align="center">For when you <em>actually</em> meant fucking.</h3>
 
 You know what you want to say. Sometimes your thumbs miss.
 
 Jive is an English swipe keyboard for iPhone built to preserve the way you talk. Your slang, your dialect, your profanity, and every extra letter in *pleeeeease*.
 
-Jive is entirely offline, entirely free, and will never have tracking or moral policing.
+Jive is also entirely offline, entirely free, and will never have tracking or moral policing.
 
-Inspired by Kyle Hill’s video essay [*Why Autocorrect Sucks Now*](https://www.youtube.com/watch?v=P0FWeYgtcdQ). Hill argues that when keyboards treat slang and dialect as mistakes, they make us all sound a little more alike.
+Inspired by Kyle Hill’s video essay [*Why Autocorrect Sucks Now*](https://www.youtube.com/watch?v=P0FWeYgtcdQ).
 
 ## Run
 
