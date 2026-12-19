@@ -30,6 +30,10 @@ If you type `kyeboarf`, Jive can still suggest `keyboard`. It checks for letters
 
 Tap a suggestion to accept it or tap the quoted spelling to keep what you typed. With Auto-Correction enabled, Space accepts a clear match. A single Delete restores your spelling, and pressing Space again keeps it. Existing dictionary words, saved words, mixed case and repeated letters stay literal. Email and URL fields skip typo repair.
 
+## Support Jive
+
+If Jive finally let you type what you meant, [here’s how to say thanks](https://dumplingtechnologies.com/support). 🥟
+
 ## Ownership
 
 Copyright © 2026 Dumpling Technologies LLC. All rights reserved.
