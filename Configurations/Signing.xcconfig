@@ -1,0 +1,2 @@
+// Set DEVELOPMENT_TEAM in Signing.local.xcconfig after enrollment.
+#include? "Signing.local.xcconfig"
